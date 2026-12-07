@@ -125,7 +125,7 @@ class EventStoreTest {
     void eventsMatchingMultipleTypesAndSingleTag() {
         EventStore eventStore = new InMemoryEventStore();
         String gameHandle = "single-game-handle";
-        GameCreated gameCreated = EventFactory.gameCreatedWithHandle(gameHandle);
+        GameCreated gameCreated = EventFactory.gameCreated(gameHandle);
         eventStore.append(gameCreated);
         eventStore.append(EventFactory.gameCreated());
         eventStore.append(EventFactory.memberRegistered());
@@ -146,7 +146,7 @@ class EventStoreTest {
     void eventsMatchingSingleEventTypeAndMultipleTags() {
         EventStore eventStore = new InMemoryEventStore();
         String gameHandle = "game-handle-to-join";
-        eventStore.append(EventFactory.gameCreatedWithHandle(gameHandle));
+        eventStore.append(EventFactory.gameCreated(gameHandle));
         PlayerJoined findThisPlayerJoined = EventFactory.playerJoined(gameHandle);
         eventStore.append(findThisPlayerJoined);
         PlayerJoined doNotFindThisPlayerJoined = EventFactory.playerJoined(gameHandle);

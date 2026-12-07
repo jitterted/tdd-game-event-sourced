@@ -20,11 +20,11 @@ public class EventFactory {
                                "irrelevant-creator");
     }
 
-    public static GameCreated gameCreatedWithHandle(String gameHandle) {
-        return gameCreatedWithHandle(new GameHandle(gameHandle));
+    public static GameCreated gameCreated(String gameHandle) {
+        return gameCreated(new GameHandle(gameHandle));
     }
 
-    public static GameCreated gameCreatedWithHandle(GameHandle gameHandle) {
+    public static GameCreated gameCreated(GameHandle gameHandle) {
         return new GameCreated(gameHandle,
                                "irrelevant-title",
                                "irrelevant-creator");
@@ -42,7 +42,16 @@ public class EventFactory {
     public static MemberRegistered memberRegistered(String username) {
         return new MemberRegistered(
                 new Username(username),
-                new MemberId(UUID.randomUUID()));
+                MemberId.createRandom());
+    }
+
+    public static MemberRegistered memberRegistered() {
+        return memberRegistered("irrelevant-username");
+    }
+
+    public static MemberRegistered memberRegistered(MemberId memberId) {
+        return new MemberRegistered(new Username("irrelevant-username"),
+                                    memberId);
     }
 
     public static PlayerJoined playerJoined() {
@@ -50,12 +59,8 @@ public class EventFactory {
     }
 
     public static PlayerJoined playerJoined(String gameHandle) {
-        return new PlayerJoined(new MemberId(UUID.randomUUID()),
-                                new PlayerId(UUID.randomUUID()),
+        return new PlayerJoined(MemberId.createRandom(),
+                                PlayerId.createRandom(),
                                 new GameHandle(gameHandle));
-    }
-
-    public static MemberRegistered memberRegistered() {
-        return memberRegistered("irrelevant-username");
     }
 }

@@ -2,32 +2,49 @@ package dev.ted.tddgame.application;
 
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
-import dev.ted.tddgame.domain.EventFactory;
 import dev.ted.tddgame.domain.GameHandle;
-import dev.ted.tddgame.domain.MemberRegistered;
+import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.PlayerJoined;
 import dev.ted.tddgame.jeslib.Event;
 import dev.ted.tddgame.jeslib.Result;
+import org.assertj.core.api.Assertions;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Test;
+
+import java.util.Set;
+
+import static dev.ted.tddgame.domain.EventFactory.gameCreated;
+import static dev.ted.tddgame.domain.EventFactory.memberRegistered;
 
 class JoinGameCommandTest {
 
     @Test
     void executeJoinGameReturnsSuccessfulPlayerJoinedEvent() {
-        EventStore eventStore = new InMemoryEventStore();
         GameHandle gameHandle = new GameHandle("game to be joined");
-        eventStore.append(EventFactory.gameCreatedWithHandle(gameHandle));
-        MemberRegistered memberRegistered = EventFactory.memberRegistered();
-        eventStore.append(memberRegistered);
+        MemberId memberId = MemberId.createRandom();
+        EventStore eventStore = givenEvents(
+                gameCreated(gameHandle),
+                memberRegistered(memberId));
         JoinGameCommand joinGameCommand = new JoinGameCommand(eventStore);
 
-        Result<Event, String> result = joinGameCommand.execute(
-                memberRegistered.memberId(),
-                gameHandle);
+        Result<Event, String> result =
+                joinGameCommand.execute(memberId, gameHandle);
+
+        Assertions.assertThat(Set.of(gameHandle))
+                  .extracting(GameHandle::gameHandle)
+                  .isNotNull();
 
         EventResultAssert.assertThat(result)
                          .succeeded()
                          .isOfType(PlayerJoined.class)
-                         .containsTagValues(gameHandle, memberRegistered.memberId());
+                         .containsTagValues(gameHandle, memberId)
+                         .containsValueForTagNamed("player");
+    }
+
+    private static @NonNull EventStore givenEvents(Event gameCreated, Event memberRegistered) {
+        EventStore eventStore = new InMemoryEventStore();
+        eventStore.append(gameCreated);
+        eventStore.append(memberRegistered);
+        return eventStore;
     }
 }

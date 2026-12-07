@@ -21,12 +21,24 @@ public class EventAssert extends ObjectAssert<Event> {
                                           memberId.asString());
 
         Assertions.assertThat(actual.tags())
-                  .isEqualTo(expectedTags);
+                  .as("Did not match all expected TAGS")
+                  .containsAll(expectedTags);
 
         return this;
     }
 
     public EventAssert isOfType(Class<? extends Event> eventType) {
         return (EventAssert) isExactlyInstanceOf(eventType);
+    }
+
+    public EventAssert containsValueForTagNamed(String tagName) {
+        boolean hasTagName = actual.tags()
+                                   .stream()
+                                   .anyMatch(tagValue -> tagValue.startsWith(tagName));
+        Assertions.assertThat(hasTagName)
+                  .as("Could not find Tag named '" + tagName + "'")
+                  .isTrue();
+
+        return this;
     }
 }

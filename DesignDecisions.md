@@ -1,6 +1,6 @@
 # Design Decisions
 
-## Tags for Events
+## DD1. Tags for Events
 
 ### Options:
 
@@ -17,3 +17,15 @@ Option 3 has similar problems to #1, in that we need a way to ensure properties 
 ### Decision
 
 Option 3, with an interface `Tag` that has an `toTag()` method that prefixes the ID (or record content) with the tag-specific prefix. The EventStore, during append, gets all of the RecordComponents for the event (via record.getRecordComponents()), and for each component, checks (via component.getInterfaces()) that `Tag` is one of the implemented interfaces and, if it is, calls `toTag()` and adds it to the set of tags for that event.
+
+## DD2. Tag Prefixes for Tags
+
+When trying to match against tags with a prefix (in `EventAssert.containsValueForTagNamed`), there's no standard way of converting the name of the Tag implementation to the prefix. Sometimes it's the name of an identifier without the Id suffix, e.g., `MemberId` -> `member`, but for non ID tags (i.e., those not using a UUID underneath), it's all lowercase, e.g., `gameHandle` becomes the prefix `gamehandle:`.
+
+### Options
+
+I don't yet want to commit to adding a Tag::prefix just yet, since I may store things in a different way.
+
+### Decision
+
+Defer this until how Tags are used is more obvious.
