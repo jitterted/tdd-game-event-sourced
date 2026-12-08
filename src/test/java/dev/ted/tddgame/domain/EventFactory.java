@@ -54,13 +54,4 @@ public class EventFactory {
                                     memberId);
     }
 
-    public static PlayerJoined playerJoined() {
-        return playerJoined("irrelevant-game-handle");
-    }
-
-    public static PlayerJoined playerJoined(String gameHandle) {
-        return new PlayerJoined(MemberId.createRandom(),
-                                PlayerId.createRandom(),
-                                new GameHandle(gameHandle));
-    }
 }

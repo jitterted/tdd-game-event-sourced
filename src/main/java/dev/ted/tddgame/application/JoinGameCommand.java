@@ -22,6 +22,7 @@ public class JoinGameCommand {
     // 4. (optional) fetch external info (I/O)
     // 5. decider: function that takes 1-4 and emits event
     //    also defines Append Condition
+    // 6. undoer: function that emits an event that "reverses" a previous command
 
     private final EventStore eventStore;
 

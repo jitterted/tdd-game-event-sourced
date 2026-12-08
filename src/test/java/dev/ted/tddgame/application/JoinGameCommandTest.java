@@ -19,7 +19,7 @@ import static dev.ted.tddgame.domain.EventFactory.memberRegistered;
 class JoinGameCommandTest {
 
     @Test
-    void executeJoinGameReturnsSuccessfulPlayerJoinedEvent() {
+    void executeJoinGameForEmptyGameReturnsSuccessfulPlayerJoinedEvent() {
         GameHandle gameHandle = new GameHandle("game to be joined");
         MemberId memberId = MemberId.createRandom();
         EventStore eventStore = givenEvents(
@@ -39,6 +39,15 @@ class JoinGameCommandTest {
                          .isOfType(PlayerJoined.class)
                          .containsTagValues(gameHandle, memberId)
                          .containsValueForTagNamed("player");
+    }
+
+    @Test
+    void joinFullGameReturnsFailureWithNoEventGenerated() {
+//        GameHandle gameHandle = new GameHandle("game that is full");
+//        givenEvents(
+//                gameCreated(gameHandle),
+//                memberRegistered(), memberRegistered(), memberRegistered(), memberRegistered(),
+//                );
     }
 
     private static @NonNull EventStore givenEvents(Event gameCreated, Event memberRegistered) {

@@ -9,8 +9,10 @@ import dev.ted.tddgame.domain.GameCreated;
 import dev.ted.tddgame.domain.GameHandle;
 import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.MemberRegistered;
+import dev.ted.tddgame.domain.PlayerId;
 import dev.ted.tddgame.domain.PlayerJoined;
 import dev.ted.tddgame.domain.Username;
+import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -23,6 +25,18 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.*;
 
 class EventStoreTest {
+
+    @NullMarked
+    public static PlayerJoined playerJoined() {
+        return playerJoined("irrelevant-game-handle");
+    }
+
+    @NullMarked
+    public static PlayerJoined playerJoined(String gameHandle) {
+        return new PlayerJoined(MemberId.createRandom(),
+                                PlayerId.createRandom(),
+                                new GameHandle(gameHandle));
+    }
 
     @Test
     void eventAssignedEventSequenceStartingWith1WhenAppendedAndReturned() {
@@ -89,7 +103,7 @@ class EventStoreTest {
         EventStore eventStore = new InMemoryEventStore();
         eventStore.append(EventFactory.gameCreatedWithTitle("first"));
         eventStore.append(EventFactory.gameCreatedWithTitle("second"));
-        eventStore.append(EventFactory.playerJoined());
+        eventStore.append(playerJoined());
         eventStore.append(EventFactory.memberRegistered("blue"));
 
         List<StoredEvent> events = eventStore.query(
@@ -129,7 +143,7 @@ class EventStoreTest {
         eventStore.append(gameCreated);
         eventStore.append(EventFactory.gameCreated());
         eventStore.append(EventFactory.memberRegistered());
-        PlayerJoined playerJoined = EventFactory.playerJoined(gameHandle);
+        PlayerJoined playerJoined = playerJoined(gameHandle);
         eventStore.append(playerJoined);
 
         QueryPredicate queryPredicate =
@@ -147,9 +161,9 @@ class EventStoreTest {
         EventStore eventStore = new InMemoryEventStore();
         String gameHandle = "game-handle-to-join";
         eventStore.append(EventFactory.gameCreated(gameHandle));
-        PlayerJoined findThisPlayerJoined = EventFactory.playerJoined(gameHandle);
+        PlayerJoined findThisPlayerJoined = playerJoined(gameHandle);
         eventStore.append(findThisPlayerJoined);
-        PlayerJoined doNotFindThisPlayerJoined = EventFactory.playerJoined(gameHandle);
+        PlayerJoined doNotFindThisPlayerJoined = playerJoined(gameHandle);
         eventStore.append(doNotFindThisPlayerJoined);
 
         QueryPredicate queryPredicate =
