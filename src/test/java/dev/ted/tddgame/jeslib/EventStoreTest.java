@@ -4,7 +4,14 @@ import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
 import dev.ted.tddgame.application.port.QueryPredicate;
 import dev.ted.tddgame.application.port.StoredEvent;
-import dev.ted.tddgame.domain.*;
+import dev.ted.tddgame.domain.EventFactory;
+import dev.ted.tddgame.domain.GameCreated;
+import dev.ted.tddgame.domain.GameHandle;
+import dev.ted.tddgame.domain.MemberId;
+import dev.ted.tddgame.domain.MemberRegistered;
+import dev.ted.tddgame.domain.PlayerId;
+import dev.ted.tddgame.domain.PlayerJoined;
+import dev.ted.tddgame.domain.Username;
 import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -13,7 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.*;
 
 class EventStoreTest {
 
@@ -61,7 +68,7 @@ class EventStoreTest {
     @Test
     void subscriberNotifiedWhenEventAppended() {
         EventStore eventStore = new InMemoryEventStore();
-        AppliedEventsConsumer subscriber = new AppliedEventsConsumer();
+        AppliedEventsSubscriber subscriber = new AppliedEventsSubscriber();
         eventStore.subscribe(subscriber);
 
         eventStore.append(EventFactory.gameCreated());
@@ -192,7 +199,7 @@ class EventStoreTest {
 
 }
 
-class AppliedEventsConsumer implements EventConsumer {
+class AppliedEventsSubscriber implements EventSubscriber {
     private final List<StoredEvent> eventsApplied = new ArrayList<>();
 
     public List<StoredEvent> eventsApplied() {

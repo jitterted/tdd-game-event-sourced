@@ -1,7 +1,7 @@
 package dev.ted.tddgame.application.port;
 
 import dev.ted.tddgame.jeslib.Event;
-import dev.ted.tddgame.jeslib.EventConsumer;
+import dev.ted.tddgame.jeslib.EventSubscriber;
 import dev.ted.tddgame.jeslib.Tag;
 
 import java.time.Instant;
@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 
 public class InMemoryEventStore implements EventStore {
     private final List<StoredEvent> storedEvents = new ArrayList<>();
-    private final List<EventConsumer> subscribers = new ArrayList<>();
+    private final List<EventSubscriber> subscribers = new ArrayList<>();
 
     @Override
     public StoredEvent append(Event event) {
@@ -44,8 +44,8 @@ public class InMemoryEventStore implements EventStore {
     }
 
     @Override
-    public void subscribe(EventConsumer eventConsumer) {
-        this.subscribers.add(eventConsumer);
+    public void subscribe(EventSubscriber eventSubscriber) {
+        this.subscribers.add(eventSubscriber);
     }
 
     @Override

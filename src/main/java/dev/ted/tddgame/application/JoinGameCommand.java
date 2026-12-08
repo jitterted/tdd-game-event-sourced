@@ -1,7 +1,6 @@
 package dev.ted.tddgame.application;
 
 import dev.ted.tddgame.application.port.EventStore;
-import dev.ted.tddgame.application.port.InMemoryEventStore;
 import dev.ted.tddgame.domain.GameHandle;
 import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.PlayerId;
@@ -9,13 +8,15 @@ import dev.ted.tddgame.domain.PlayerJoined;
 import dev.ted.tddgame.jeslib.Event;
 import dev.ted.tddgame.jeslib.Result;
 
+import java.util.List;
+
 public class JoinGameCommand {
 
     // What's in a COMMAND:
-    // 1. command request inputs = Join Game Request
-    // 2. subject state READ MODEL ("entity"-like) = Game entity
-    //    a. QUERY to the event store
-    //    b. Event Handling to build READ MODEL
+    // ✅ 1. command request inputs = Join Game Request
+    // [] 2. subject state READ MODEL ("entity"-like) = Game entity
+    //      a. QUERY to the event store
+    //      b. Event Handling to build READ MODEL
     // 3. (optional) other derived state (READ MODEL) = Player details
     //    a. QUERY to the event store
     //    b. Event Handling to build READ MODEL
@@ -30,13 +31,28 @@ public class JoinGameCommand {
         this.eventStore = eventStore;
     }
 
-    public static JoinGameCommand createForTest() {
-        return new JoinGameCommand(new InMemoryEventStore());
-    }
-
-    public Result<Event, String> execute(MemberId memberId, GameHandle gameHandle) {
+    public Result<Event, String> execute(JoinGameRequest joinGameRequest) {
+        // ask JoinGameDecisionContext.isGameFull()
         return Result.success(
-                new PlayerJoined(memberId, PlayerId.createRandom(), gameHandle));
+                new PlayerJoined(joinGameRequest.memberId(), PlayerId.createRandom(), joinGameRequest.gameHandle()));
     }
 
+    record JoinGameRequest(MemberId memberId, GameHandle gameHandle) {}
+}
+
+@SuppressWarnings("ClassCanBeRecord") // because if it's a record, it will have a constructor that takes a boolean for gameFull, which we do not want
+class JoinGameDecisionContext {
+
+    private final boolean gameFull;
+
+    public JoinGameDecisionContext(List<Event> events) {
+        if (events.isEmpty()) {
+            throw new IllegalArgumentException("1 or more events are required");
+        }
+        gameFull = events.size() >= 5;
+    }
+
+    public boolean isGameFull() {
+        return gameFull;
+    }
 }

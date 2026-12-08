@@ -29,3 +29,12 @@ I don't yet want to commit to adding a Tag::prefix just yet, since I may store t
 ### Decision
 
 Defer this until how Tags are used is more obvious.
+
+## DD3. EventConsumer becomes EventSubscriber [8 Dec 2026]
+
+When working on a decision context (read model), realized that EventConsumer wouldn't be used, because we will directly query the EventStore and then apply all of the events retrieved to create the read model.
+This means that EventConsumer (and its apply method) are only needed when subscribing to new events from the EventStore.
+
+### Decision
+
+Therefore, EventConsumer is really only used in the context of subscriptions, so it becomes EventSubscriber.

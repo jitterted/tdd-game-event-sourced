@@ -1,7 +1,7 @@
 package dev.ted.tddgame.application.port;
 
 import dev.ted.tddgame.jeslib.Event;
-import dev.ted.tddgame.jeslib.EventConsumer;
+import dev.ted.tddgame.jeslib.EventSubscriber;
 
 import java.util.List;
 
@@ -11,7 +11,7 @@ public interface EventStore {
 
     List<StoredEvent> loadEvents();
 
-    void subscribe(EventConsumer eventConsumer);
+    void subscribe(EventSubscriber eventSubscriber);
 
     /**
      * QueryPredicate is a combination of a Set<Class<Event>>
