@@ -15,7 +15,6 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
 
 import static dev.ted.tddgame.domain.EventFactory.gameCreated;
 import static dev.ted.tddgame.domain.EventFactory.memberRegistered;
@@ -36,10 +35,6 @@ class JoinGameCommandTest {
 
         Result<Event, String> result =
                 joinGameCommand.execute(new JoinGameCommand.JoinGameRequest(memberId, gameHandle));
-
-        assertThat(Set.of(gameHandle))
-                  .extracting(GameHandle::gameHandle)
-                  .isNotNull();
 
         EventResultAssert.assertThat(result)
                          .succeeded()
@@ -64,6 +59,47 @@ class JoinGameCommandTest {
         EventResultAssert.assertThat(result)
                 .failed()
                 .isEqualTo("Game '" + gameHandle.gameHandle() + "' is full.");
+    }
+
+    @Test
+    void attemptToJoinGameAlreadyJoinedReturnsFailure() {
+        GameHandle gameHandle = new GameHandle("game to be joined again");
+        MemberId memberId = MemberId.createRandom();
+        GameHandle otherGameHandle = new GameHandle("other game");
+        EventStore eventStore = givenEvents(
+                gameCreated(gameHandle),
+                memberRegistered(memberId),
+                playerJoined(gameHandle, memberId),
+                gameCreated(otherGameHandle));
+        JoinGameCommand joinGameCommand = new JoinGameCommand(eventStore);
+
+        Result<Event, String> result =
+                joinGameCommand.execute(new JoinGameCommand.JoinGameRequest(
+                        memberId, gameHandle));
+
+        EventResultAssert.assertThat(result)
+                .failed()
+                .isEqualTo("Member '" + memberId.uuid() + "' is already in game '" + gameHandle.gameHandle());
+    }
+
+    @Test
+    void playerAllowedToJoinAnotherGameAfterJoiningGame() {
+        GameHandle gameHandle = new GameHandle("first game to be joined");
+        MemberId memberId = MemberId.createRandom();
+        GameHandle otherGameHandle = new GameHandle("other game to be joined");
+        EventStore eventStore = givenEvents(
+                gameCreated(gameHandle),
+                memberRegistered(memberId),
+                playerJoined(gameHandle, memberId),
+                gameCreated(otherGameHandle));
+        JoinGameCommand joinGameCommand = new JoinGameCommand(eventStore);
+
+        Result<Event, String> result =
+                joinGameCommand.execute(new JoinGameCommand.JoinGameRequest(
+                        memberId, otherGameHandle));
+
+        EventResultAssert.assertThat(result)
+                .succeeded();
     }
 
     private static @NonNull List<Event> gameCreatedFourMembersJoin(GameHandle gameHandle) {
@@ -142,7 +178,6 @@ class JoinGameCommandTest {
             assertThat(decisionContext.isGameFull())
                     .as("After only 3 players joined, the game should NOT be Full")
                     .isFalse();
-
         }
 
         @Test
@@ -172,6 +207,37 @@ class JoinGameCommandTest {
                     .containsExactly(
                             gameCreated(gameHandle1),
                             playerJoinedWithMember1JoinedGame1);
+        }
+
+        @Test
+        void memberNotAlreadyJoinedGameAllowedToJoin() {
+            GameHandle gameHandle = new GameHandle("game under test");
+            MemberId memberNotJoinedYet = MemberId.createRandom();
+            MemberId memberAlreadyJoined = MemberId.createRandom();
+            JoinGameDecisionContext decisionContext =
+                    new JoinGameDecisionContext(List.of(
+                            gameCreated(gameHandle),
+                            playerJoined(gameHandle, memberAlreadyJoined)));
+
+            assertThat(decisionContext.canMemberJoin(memberNotJoinedYet))
+                    .as("Member has not already joined, so must be allowed to join")
+                    .isTrue();
+        }
+
+        @Test
+        void sameMemberNotAllowedToJoinGameMoreThanOnce() {
+            GameHandle gameHandle = new GameHandle("game under test");
+            MemberId memberId1 = MemberId.createRandom();
+            MemberId memberId2 = MemberId.createRandom();
+            JoinGameDecisionContext decisionContext =
+                    new JoinGameDecisionContext(List.of(
+                            gameCreated(gameHandle),
+                            playerJoined(gameHandle, memberId1),
+                            playerJoined(gameHandle, memberId2)));
+
+            assertThat(decisionContext.canMemberJoin(memberId1))
+                    .as("Member already joined, should not be allowed to join again")
+                    .isFalse();
         }
 
     }

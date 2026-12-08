@@ -38,3 +38,12 @@ This means that EventConsumer (and its apply method) are only needed when subscr
 ### Decision
 
 Therefore, EventConsumer is really only used in the context of subscriptions, so it becomes EventSubscriber.
+
+## DD4. Contention of Resource (Resource Safety) vs. Emitting Multiple Events
+
+There's the (plan for a) Processor Automation (Actuator) that will emit a "GameFull" event when the game has just become full.
+However, the Game itself must protect its "player slots" resource from contention.
+We need to prevent two players who attempt to join and take the last slot before the actuator completes appending the GameFull event, since that happens after the append of PlayerJoined.
+This means we can't rely on GameFull and must enforce the 4-player-is-full invariant inside the command execution boundary.
+
+

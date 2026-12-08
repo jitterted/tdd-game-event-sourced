@@ -38,15 +38,20 @@ public class JoinGameCommand {
     public Result<Event, String> execute(JoinGameRequest joinGameRequest) {
         GameHandle gameHandle = joinGameRequest.gameHandle();
         List<Event> events = eventStore.query(JoinGameDecisionContext.queryFor(gameHandle))
-                .stream().map(StoredEvent::payload).toList();
+                                       .stream().map(StoredEvent::payload).toList();
         JoinGameDecisionContext decisionContext = new JoinGameDecisionContext(events);
 
         if (decisionContext.isGameFull()) {
             return Result.failure("Game '" + gameHandle.gameHandle() + "' is full.");
         }
 
+        MemberId memberId = joinGameRequest.memberId();
+        if (!decisionContext.canMemberJoin(memberId)) {
+            return Result.failure("Member '" + memberId.uuid() + "' is already in game '" + gameHandle.gameHandle());
+        }
+
         return Result.success(
-                new PlayerJoined(joinGameRequest.memberId(),
+                new PlayerJoined(memberId,
                                  PlayerId.createRandom(),
                                  gameHandle));
     }
@@ -58,11 +63,13 @@ public class JoinGameCommand {
 class JoinGameDecisionContext {
 
     private final boolean gameFull;
+    private List<Event> events;
 
     public JoinGameDecisionContext(List<Event> events) {
         if (events.isEmpty()) {
             throw new IllegalArgumentException("1 or more events are required");
         }
+        this.events = events;
         gameFull = events.size() >= 5;
     }
 
@@ -74,5 +81,14 @@ class JoinGameDecisionContext {
 
     public boolean isGameFull() {
         return gameFull;
+    }
+
+    public boolean canMemberJoin(MemberId memberId) {
+        return events.stream().noneMatch(event -> {
+            if (event instanceof PlayerJoined playerJoined) {
+                return playerJoined.memberId().equals(memberId);
+            }
+            return false;
+        });
     }
 }
