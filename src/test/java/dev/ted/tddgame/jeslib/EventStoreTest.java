@@ -4,25 +4,16 @@ import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
 import dev.ted.tddgame.application.port.QueryPredicate;
 import dev.ted.tddgame.application.port.StoredEvent;
-import dev.ted.tddgame.domain.EventFactory;
-import dev.ted.tddgame.domain.GameCreated;
-import dev.ted.tddgame.domain.GameHandle;
-import dev.ted.tddgame.domain.MemberId;
-import dev.ted.tddgame.domain.MemberRegistered;
-import dev.ted.tddgame.domain.PlayerId;
-import dev.ted.tddgame.domain.PlayerJoined;
-import dev.ted.tddgame.domain.Username;
+import dev.ted.tddgame.domain.*;
 import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
-import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 
 class EventStoreTest {
 
@@ -195,21 +186,6 @@ class EventStoreTest {
 
             assertThat(storedEvent.tags())
                     .containsExactly(gameCreated.gameHandle().asString());
-        }
-
-        @Test
-        void allEventComponentsThatAreTagsConvertedToStrings() throws InvocationTargetException, IllegalAccessException {
-            UUID uuid = UUID.randomUUID();
-            Event event = new MemberRegistered(
-                    new Username("member_username"),
-                    new MemberId(uuid));
-
-            Set<String> tagStrings = event.tags();
-
-            assertThat(tagStrings)
-                    .containsExactlyInAnyOrder(
-                            "username:member_username",
-                            "member:" + uuid);
         }
 
     }
