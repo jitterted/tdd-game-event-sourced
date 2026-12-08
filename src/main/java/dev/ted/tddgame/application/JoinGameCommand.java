@@ -46,7 +46,7 @@ public class JoinGameCommand {
         }
 
         MemberId memberId = joinGameRequest.memberId();
-        if (!decisionContext.canMemberJoin(memberId)) {
+        if (decisionContext.memberAlreadyInGame(memberId)) {
             return Result.failure("Member '" + memberId.uuid() + "' is already in game '" + gameHandle.gameHandle());
         }
 
@@ -63,7 +63,7 @@ public class JoinGameCommand {
 class JoinGameDecisionContext {
 
     private final boolean gameFull;
-    private List<Event> events;
+    private final List<Event> events;
 
     public JoinGameDecisionContext(List<Event> events) {
         if (events.isEmpty()) {
@@ -83,8 +83,8 @@ class JoinGameDecisionContext {
         return gameFull;
     }
 
-    public boolean canMemberJoin(MemberId memberId) {
-        return events.stream().noneMatch(event -> {
+    public boolean memberAlreadyInGame(MemberId memberId) {
+        return events.stream().anyMatch(event -> {
             if (event instanceof PlayerJoined playerJoined) {
                 return playerJoined.memberId().equals(memberId);
             }

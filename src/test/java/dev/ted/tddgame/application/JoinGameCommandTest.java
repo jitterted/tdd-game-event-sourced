@@ -212,16 +212,16 @@ class JoinGameCommandTest {
         @Test
         void memberNotAlreadyJoinedGameAllowedToJoin() {
             GameHandle gameHandle = new GameHandle("game under test");
-            MemberId memberNotJoinedYet = MemberId.createRandom();
             MemberId memberAlreadyJoined = MemberId.createRandom();
+            MemberId memberNotJoinedYet = MemberId.createRandom();
             JoinGameDecisionContext decisionContext =
                     new JoinGameDecisionContext(List.of(
                             gameCreated(gameHandle),
                             playerJoined(gameHandle, memberAlreadyJoined)));
 
-            assertThat(decisionContext.canMemberJoin(memberNotJoinedYet))
-                    .as("Member has not already joined, so must be allowed to join")
-                    .isTrue();
+            assertThat(decisionContext.memberAlreadyInGame(memberNotJoinedYet))
+                    .as("Member has not joined, so they're not yet in the game")
+                    .isFalse();
         }
 
         @Test
@@ -235,9 +235,9 @@ class JoinGameCommandTest {
                             playerJoined(gameHandle, memberId1),
                             playerJoined(gameHandle, memberId2)));
 
-            assertThat(decisionContext.canMemberJoin(memberId1))
-                    .as("Member already joined, should not be allowed to join again")
-                    .isFalse();
+            assertThat(decisionContext.memberAlreadyInGame(memberId1))
+                    .as("Member joined so is in the game")
+                    .isTrue();
         }
 
     }
