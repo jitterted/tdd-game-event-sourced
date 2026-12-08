@@ -39,7 +39,7 @@ class JoinGameCommandTest {
                          .succeeded()
                          .isOfType(PlayerJoined.class)
                          .containsTagValues(gameHandle, memberId)
-                         .containsValueForTagNamed("player");
+                         .hasNonNullValuesFor(PlayerJoined::playerId);
     }
 
     @Test

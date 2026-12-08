@@ -16,13 +16,13 @@ public class EventResultAssert extends AbstractAssert<EventResultAssert, Result<
         return new EventResultAssert(result);
     }
 
-    public EventAssert succeeded() {
+    public EventAssert<Event> succeeded() {
         isNotNull();
         if (!actual.isSuccess()) {
             failWithMessage("Expected Result to be successful, but it failed with '%s'",
                             actual.failureInfo());
         }
-        return new EventAssert(actual.successValue());
+        return new EventAssert<>(actual.successValue());
     }
 
     public AbstractStringAssert<?> failed() {
