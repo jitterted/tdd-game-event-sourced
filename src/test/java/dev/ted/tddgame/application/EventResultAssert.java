@@ -3,6 +3,8 @@ package dev.ted.tddgame.application;
 import dev.ted.tddgame.jeslib.Event;
 import dev.ted.tddgame.jeslib.Result;
 import org.assertj.core.api.AbstractAssert;
+import org.assertj.core.api.AbstractStringAssert;
+import org.assertj.core.api.Assertions;
 
 @SuppressWarnings("UnusedReturnValue")
 public class EventResultAssert extends AbstractAssert<EventResultAssert, Result<Event, String>> {
@@ -23,5 +25,14 @@ public class EventResultAssert extends AbstractAssert<EventResultAssert, Result<
         return new EventAssert(actual.successValue());
     }
 
+    public AbstractStringAssert<?> failed() {
+        isNotNull();
+        if (!actual.isFailure()) {
+            failWithMessage("Expected Result to be Failure, but it succeeded with `%s` event generated.",
+                            actual.successValue());
+        }
+
+        return Assertions.assertThat(actual.failureInfo());
+    }
 }
 

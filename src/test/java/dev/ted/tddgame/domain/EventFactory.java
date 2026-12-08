@@ -54,4 +54,7 @@ public class EventFactory {
                                     memberId);
     }
 
+    public static PlayerJoined playerJoined(GameHandle gameHandle, MemberId memberId) {
+        return new PlayerJoined(memberId, PlayerId.createRandom(), gameHandle);
+    }
 }

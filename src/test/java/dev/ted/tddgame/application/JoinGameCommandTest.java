@@ -15,6 +15,7 @@ import java.util.Set;
 
 import static dev.ted.tddgame.domain.EventFactory.gameCreated;
 import static dev.ted.tddgame.domain.EventFactory.memberRegistered;
+import static dev.ted.tddgame.domain.EventFactory.playerJoined;
 
 class JoinGameCommandTest {
 
@@ -43,17 +44,37 @@ class JoinGameCommandTest {
 
     @Test
     void joinFullGameReturnsFailureWithNoEventGenerated() {
-//        GameHandle gameHandle = new GameHandle("game that is full");
-//        givenEvents(
-//                gameCreated(gameHandle),
-//                memberRegistered(), memberRegistered(), memberRegistered(), memberRegistered(),
-//                );
+        GameHandle gameHandle = new GameHandle("game that is full");
+        MemberId memberId1 = MemberId.createRandom();
+        MemberId memberId2 = MemberId.createRandom();
+        MemberId memberId3 = MemberId.createRandom();
+        MemberId memberId4 = MemberId.createRandom();
+        EventStore eventStore = givenEvents(
+                gameCreated(gameHandle),
+                memberRegistered(memberId1),
+                memberRegistered(memberId2),
+                memberRegistered(memberId3),
+                memberRegistered(memberId4),
+                playerJoined(gameHandle, memberId1),
+                playerJoined(gameHandle, memberId2),
+                playerJoined(gameHandle, memberId3),
+                playerJoined(gameHandle, memberId4)
+        );
+
+        JoinGameCommand joinGameCommand = new JoinGameCommand(eventStore);
+
+        Result<Event, String> result =
+                joinGameCommand.execute(MemberId.createRandom(), gameHandle);
+
+        EventResultAssert.assertThat(result)
+                .failed();
     }
 
-    private static @NonNull EventStore givenEvents(Event gameCreated, Event memberRegistered) {
+    private static @NonNull EventStore givenEvents(Event... events) {
         EventStore eventStore = new InMemoryEventStore();
-        eventStore.append(gameCreated);
-        eventStore.append(memberRegistered);
+        for (Event event : events) {
+            eventStore.append(event);
+        }
         return eventStore;
     }
 }
