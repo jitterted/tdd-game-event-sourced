@@ -1,6 +1,8 @@
 package dev.ted.tddgame.application;
 
 import dev.ted.tddgame.application.port.EventStore;
+import dev.ted.tddgame.application.port.QueryPredicate;
+import dev.ted.tddgame.domain.GameCreated;
 import dev.ted.tddgame.domain.GameHandle;
 import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.PlayerId;
@@ -9,6 +11,7 @@ import dev.ted.tddgame.jeslib.Event;
 import dev.ted.tddgame.jeslib.Result;
 
 import java.util.List;
+import java.util.Set;
 
 public class JoinGameCommand {
 
@@ -32,6 +35,7 @@ public class JoinGameCommand {
     }
 
     public Result<Event, String> execute(JoinGameRequest joinGameRequest) {
+        // materialize decision context: query => event store --> events
         // ask JoinGameDecisionContext.isGameFull()
         return Result.success(
                 new PlayerJoined(joinGameRequest.memberId(), PlayerId.createRandom(), joinGameRequest.gameHandle()));
@@ -50,6 +54,12 @@ class JoinGameDecisionContext {
             throw new IllegalArgumentException("1 or more events are required");
         }
         gameFull = events.size() >= 5;
+    }
+
+    static QueryPredicate queryFor(GameHandle gameHandle) {
+        return new QueryPredicate(
+                Set.of(GameCreated.class, PlayerJoined.class),
+                gameHandle);
     }
 
     public boolean isGameFull() {

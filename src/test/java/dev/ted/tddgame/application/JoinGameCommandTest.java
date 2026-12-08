@@ -2,6 +2,8 @@ package dev.ted.tddgame.application;
 
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
+import dev.ted.tddgame.application.port.QueryPredicate;
+import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.domain.GameHandle;
 import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.PlayerJoined;
@@ -48,7 +50,7 @@ class JoinGameCommandTest {
     }
 
     @Test
-    @Disabled // until decision context is complete
+    @Disabled // until decision context is complete, including query
     void joinFullGameReturnsFailureWithNoEventGenerated() {
         GameHandle gameHandle = new GameHandle("game that is full");
         List<Event> events = gameCreatedFourMembersJoin(gameHandle);
@@ -143,5 +145,35 @@ class JoinGameCommandTest {
                     .isFalse();
 
         }
+
+        @Test
+        void queryFiltersCorrectListOfEvents() {
+            MemberId member1joinedGame1 = MemberId.createRandom();
+            GameHandle gameHandle1 = new GameHandle("1");
+            GameHandle gameHandle2 = new GameHandle("2");
+            MemberId member2joinedGame2 = MemberId.createRandom();
+            MemberId member3joinedGame2 = MemberId.createRandom();
+            PlayerJoined playerJoinedWithMember1JoinedGame1 = playerJoined(gameHandle1, member1joinedGame1);
+            EventStore eventStore = givenEvents(
+                    gameCreated(gameHandle1),
+                    memberRegistered(member1joinedGame1),
+                    playerJoinedWithMember1JoinedGame1,
+                    memberRegistered(), // doesn't join any games
+                    memberRegistered(member2joinedGame2),
+                    memberRegistered(member3joinedGame2),
+                    gameCreated(gameHandle2),
+                    playerJoined(gameHandle2, member2joinedGame2),
+                    playerJoined(gameHandle2, member3joinedGame2));
+
+            QueryPredicate game1with1player =
+                    JoinGameDecisionContext.queryFor(gameHandle1);
+
+            assertThat(eventStore.query(game1with1player))
+                    .map(StoredEvent::payload)
+                    .containsExactly(
+                            gameCreated(gameHandle1),
+                            playerJoinedWithMember1JoinedGame1);
+        }
+
     }
 }
