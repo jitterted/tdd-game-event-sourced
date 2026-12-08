@@ -10,7 +10,6 @@ import dev.ted.tddgame.domain.PlayerJoined;
 import dev.ted.tddgame.jeslib.Event;
 import dev.ted.tddgame.jeslib.Result;
 import org.jspecify.annotations.NonNull;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -50,7 +49,6 @@ class JoinGameCommandTest {
     }
 
     @Test
-    @Disabled // until decision context is complete, including query
     void joinFullGameReturnsFailureWithNoEventGenerated() {
         GameHandle gameHandle = new GameHandle("game that is full");
         List<Event> events = gameCreatedFourMembersJoin(gameHandle);
@@ -64,7 +62,8 @@ class JoinGameCommandTest {
                                 MemberId.createRandom(), gameHandle));
 
         EventResultAssert.assertThat(result)
-                .failed();
+                .failed()
+                .isEqualTo("Game '" + gameHandle.gameHandle() + "' is full.");
     }
 
     private static @NonNull List<Event> gameCreatedFourMembersJoin(GameHandle gameHandle) {
