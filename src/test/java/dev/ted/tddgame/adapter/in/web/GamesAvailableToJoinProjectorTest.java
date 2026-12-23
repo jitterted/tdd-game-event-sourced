@@ -2,6 +2,7 @@ package dev.ted.tddgame.adapter.in.web;
 
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
+import dev.ted.tddgame.application.port.QueryPredicate;
 import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.domain.EventFactory;
 import dev.ted.tddgame.domain.GameCreated;
@@ -17,7 +18,7 @@ class GamesAvailableToJoinProjectorTest {
     void projectorUpdatedWhenGameCreatedEventAppendedToEventStore() {
         EventStore eventStore = new InMemoryEventStore();
         GamesAvailableToJoinProjector projector = new GamesAvailableToJoinProjector();
-        eventStore.subscribe(projector);
+        eventStore.subscribe(projector, QueryPredicate.allEvents());
 
         eventStore.append(new GameCreated(new GameHandle("tdd-game-90")
                 , "title of game", "creator"));

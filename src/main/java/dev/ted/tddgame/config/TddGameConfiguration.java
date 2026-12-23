@@ -8,6 +8,7 @@ import dev.ted.tddgame.application.Members;
 import dev.ted.tddgame.application.RegisterMemberCommand;
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
+import dev.ted.tddgame.application.port.QueryPredicate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -42,7 +43,7 @@ public class TddGameConfiguration {
     @Bean
     GamesAvailableToJoinProjector gamesAvailableToJoinProjector(EventStore eventStore) {
         GamesAvailableToJoinProjector projector = new GamesAvailableToJoinProjector();
-        eventStore.subscribe(projector);
+        eventStore.subscribe(projector, QueryPredicate.allEvents());
         return projector;
     }
 }

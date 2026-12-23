@@ -13,7 +13,8 @@ import java.util.stream.Collectors;
 
 public class InMemoryEventStore implements EventStore {
     private final List<StoredEvent> storedEvents = new ArrayList<>();
-    private final List<EventSubscriber> subscribers = new ArrayList<>();
+//    private final List<EventSubscriber> subscribers = new ArrayList<>();
+    private final SubscriberThing thing = new SubscriberThing();
 
     @Override
     public StoredEvent append(Event event) {
@@ -31,7 +32,8 @@ public class InMemoryEventStore implements EventStore {
 
         storedEvents.add(storedEvent);
 
-        subscribers.forEach(
+        List<EventSubscriber> whichSubscribersDesireThisEvent = thing.subscribersTo(event);
+        whichSubscribersDesireThisEvent.forEach(
                 subscriber -> subscriber.apply(storedEvent)
         );
 
@@ -44,8 +46,8 @@ public class InMemoryEventStore implements EventStore {
     }
 
     @Override
-    public void subscribe(EventSubscriber eventSubscriber) {
-        this.subscribers.add(eventSubscriber);
+    public void subscribe(EventSubscriber eventSubscriber, QueryPredicate queryPredicate) {
+        thing.add(eventSubscriber, queryPredicate);
     }
 
     @Override

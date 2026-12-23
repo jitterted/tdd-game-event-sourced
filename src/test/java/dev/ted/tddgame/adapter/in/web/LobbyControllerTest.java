@@ -3,6 +3,7 @@ package dev.ted.tddgame.adapter.in.web;
 import dev.ted.tddgame.application.Members;
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
+import dev.ted.tddgame.application.port.QueryPredicate;
 import dev.ted.tddgame.domain.EventFactory;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
@@ -34,7 +35,7 @@ class LobbyControllerTest {
     void whenUserIsRegisteredAsMember_showLobbyPopulatesModelWithAvailableGames() {
         EventStore eventStore = new InMemoryEventStore();
         GamesAvailableToJoinProjector projector = new GamesAvailableToJoinProjector();
-        eventStore.subscribe(projector);
+        eventStore.subscribe(projector, QueryPredicate.allEvents());
         eventStore.append(EventFactory.gameCreatedWithTitle("First Game Title"));
         String registeredUsername = "registered username";
         eventStore.append(EventFactory.memberRegistered(registeredUsername));

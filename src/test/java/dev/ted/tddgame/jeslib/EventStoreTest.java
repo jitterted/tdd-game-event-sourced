@@ -13,6 +13,7 @@ import dev.ted.tddgame.domain.PlayerId;
 import dev.ted.tddgame.domain.PlayerJoined;
 import dev.ted.tddgame.domain.Username;
 import org.jspecify.annotations.NullMarked;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -66,10 +67,24 @@ class EventStoreTest {
     }
 
     @Test
-    void subscriberNotifiedWhenEventAppended() {
+    @Disabled("Until refactor to Map of subscriber to desired events is done")
+    void subscriberNotNotifiedForEventsNotSubscribed() {
         EventStore eventStore = new InMemoryEventStore();
         AppliedEventsSubscriber subscriber = new AppliedEventsSubscriber();
-        eventStore.subscribe(subscriber);
+        eventStore.subscribe(subscriber, new QueryPredicate(PlayerJoined.class));
+
+        eventStore.append(EventFactory.memberRegistered());
+
+        assertThat(subscriber.eventsApplied())
+                .as("Should not have been notified of any events: was interested in PlayerJoined, only MemberRegistered was appended")
+                .isEmpty();
+    }
+
+    @Test
+    void subscriberNotifiedOnlyWhenDesiredEventAppended() {
+        EventStore eventStore = new InMemoryEventStore();
+        AppliedEventsSubscriber subscriber = new AppliedEventsSubscriber();
+        eventStore.subscribe(subscriber, new QueryPredicate(MemberRegistered.class));
 
         eventStore.append(EventFactory.gameCreated());
 
@@ -78,6 +93,10 @@ class EventStoreTest {
                 .extracting(StoredEvent::sequence)
                 .first()
                 .isNotNull();
+        assertThat(subscriber.eventsApplied())
+                .first()
+                .extracting(StoredEvent::payload)
+                .isExactlyInstanceOf(GameCreated.class);
     }
 
     @Test

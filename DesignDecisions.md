@@ -46,4 +46,14 @@ However, the Game itself must protect its "player slots" resource from contentio
 We need to prevent two players who attempt to join and take the last slot before the actuator completes appending the GameFull event, since that happens after the append of PlayerJoined.
 This means we can't rely on GameFull and must enforce the 4-player-is-full invariant inside the command execution boundary.
 
+## DD5. EventStore Subscribers Pass a QueryPredicate for Desired Events
+
+EventSubscribers don't need every Event that is appended to the Event Log, so we want to let them specify which Events they're interested in.
+In other implementations, I've passed a Set<EventType>, but we have a QueryPredicate which can (optionally) specify tags in addition to desired Event Types.
+
+### Decision
+
+Change the signature of the EventStore.subscribe() to require a QueryPredicate.
+If, for some reason, a subscriber wants all events, then they're responsible for creating a QueryPredicate that has a Set of all possible EventTypes.
+Don't see a need to optimize for that (rare) scenario.
 
