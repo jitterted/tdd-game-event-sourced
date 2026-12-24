@@ -1,15 +1,16 @@
-package dev.ted.tddgame.application.port;
+package dev.ted.tddgame.jeslib;
 
+import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.domain.GameCreated;
 import dev.ted.tddgame.domain.MemberRegistered;
 import dev.ted.tddgame.domain.PlayerJoined;
-import dev.ted.tddgame.jeslib.Event;
-import dev.ted.tddgame.jeslib.Tag;
 
 import java.util.Set;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public record QueryPredicate(Set<Class<? extends Event>> eventTypes,
-                             Set<Tag> tags) {
+                             Set<Tag> tags) implements Predicate<StoredEvent> {
 
     @Deprecated // temporary for refactoring EventStore.subscribe()
     public static QueryPredicate allEvents() {
@@ -34,5 +35,23 @@ public record QueryPredicate(Set<Class<? extends Event>> eventTypes,
 
     public QueryPredicate(Class<? extends Event> eventType, Set<Tag> tags) {
         this(Set.of(eventType), tags);
+    }
+
+    @Override
+    public boolean test(StoredEvent se) {
+        Predicate<StoredEvent> tagMatchPredicate =
+                storedEvent -> storedEvent
+                        .tags()
+                        .containsAll(
+                                tags()
+                                        .stream().map(Tag::asString)
+                                        .collect(Collectors.toSet()));
+        if (tags().isEmpty()) {
+            tagMatchPredicate = _ -> true;
+        }
+        Predicate<StoredEvent> eventMatchPredicate = storedEvent -> eventTypes()
+                .contains(storedEvent.type());
+        Predicate<StoredEvent> wholePredicate = tagMatchPredicate.and(eventMatchPredicate);
+        return wholePredicate.test(se);
     }
 }

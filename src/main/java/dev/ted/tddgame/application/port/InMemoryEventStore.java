@@ -2,19 +2,17 @@ package dev.ted.tddgame.application.port;
 
 import dev.ted.tddgame.jeslib.Event;
 import dev.ted.tddgame.jeslib.EventSubscriber;
-import dev.ted.tddgame.jeslib.Tag;
+import dev.ted.tddgame.jeslib.QueryPredicate;
+import dev.ted.tddgame.jeslib.Subscribers;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 public class InMemoryEventStore implements EventStore {
     private final List<StoredEvent> storedEvents = new ArrayList<>();
-//    private final List<EventSubscriber> subscribers = new ArrayList<>();
-    private final SubscriberThing thing = new SubscriberThing();
+    private final Subscribers subscribers = new Subscribers();
 
     @Override
     public StoredEvent append(Event event) {
@@ -32,8 +30,7 @@ public class InMemoryEventStore implements EventStore {
 
         storedEvents.add(storedEvent);
 
-        List<EventSubscriber> whichSubscribersDesireThisEvent = thing.subscribersTo(event);
-        whichSubscribersDesireThisEvent.forEach(
+        subscribers.to(storedEvent).forEach(
                 subscriber -> subscriber.apply(storedEvent)
         );
 
@@ -47,27 +44,13 @@ public class InMemoryEventStore implements EventStore {
 
     @Override
     public void subscribe(EventSubscriber eventSubscriber, QueryPredicate queryPredicate) {
-        thing.add(eventSubscriber, queryPredicate);
+        subscribers.add(eventSubscriber, queryPredicate);
     }
 
     @Override
     public List<StoredEvent> query(QueryPredicate queryPredicate) {
-        Predicate<StoredEvent> tagMatchPredicate =
-                storedEvent -> storedEvent
-                        .tags()
-                        .containsAll(
-                                queryPredicate
-                                        .tags()
-                                        .stream().map(Tag::asString)
-                                        .collect(Collectors.toSet()));
-        if (queryPredicate.tags().isEmpty()) {
-            tagMatchPredicate = _ -> true;
-        }
         return storedEvents.stream()
-                           .filter(storedEvent -> queryPredicate
-                                   .eventTypes()
-                                   .contains(storedEvent.type()))
-                           .filter(tagMatchPredicate)
+                           .filter(queryPredicate)
                            .toList();
     }
 }

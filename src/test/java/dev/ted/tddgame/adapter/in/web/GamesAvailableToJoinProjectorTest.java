@@ -2,11 +2,11 @@ package dev.ted.tddgame.adapter.in.web;
 
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
-import dev.ted.tddgame.application.port.QueryPredicate;
 import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.domain.EventFactory;
 import dev.ted.tddgame.domain.GameCreated;
 import dev.ted.tddgame.domain.GameHandle;
+import dev.ted.tddgame.jeslib.QueryPredicate;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 

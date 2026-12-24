@@ -44,7 +44,15 @@ Therefore, EventConsumer is really only used in the context of subscriptions, so
 There's the (plan for a) Processor Automation (Actuator) that will emit a "GameFull" event when the game has just become full.
 However, the Game itself must protect its "player slots" resource from contention.
 We need to prevent two players who attempt to join and take the last slot before the actuator completes appending the GameFull event, since that happens after the append of PlayerJoined.
+
+### Decision
+
 This means we can't rely on GameFull and must enforce the 4-player-is-full invariant inside the command execution boundary.
+
+### Status
+
+Implemented as invariant in the JoinGameDecisionContext.memberAlreadyInGame().
+
 
 ## DD5. EventStore Subscribers Pass a QueryPredicate for Desired Events
 
@@ -57,3 +65,19 @@ Change the signature of the EventStore.subscribe() to require a QueryPredicate.
 If, for some reason, a subscriber wants all events, then they're responsible for creating a QueryPredicate that has a Set of all possible EventTypes.
 Don't see a need to optimize for that (rare) scenario.
 
+### Status
+
+In progress.
+
+## DD6. Event Interface Should Not Define Tags Method
+
+Currently the Event interface has a default method to make it easy to extract the Tag objects from the Event's payload/content.
+This is confusing, because code that does someEvent.tags() makes it look like tags() is a *property* of the Event, instead of being a convenience method.
+
+### Decision
+
+Move the convenience method to somewhere else, likely a base class for EventStore implementations.
+
+### Status
+
+Not started.

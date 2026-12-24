@@ -2,12 +2,12 @@ package dev.ted.tddgame.application;
 
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
-import dev.ted.tddgame.application.port.QueryPredicate;
 import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.MemberRegistered;
 import dev.ted.tddgame.domain.Username;
 import dev.ted.tddgame.jeslib.Event;
+import dev.ted.tddgame.jeslib.QueryPredicate;
 import dev.ted.tddgame.jeslib.Result;
 import org.junit.jupiter.api.Test;
 

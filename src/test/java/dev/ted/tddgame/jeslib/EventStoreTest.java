@@ -2,7 +2,6 @@ package dev.ted.tddgame.jeslib;
 
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
-import dev.ted.tddgame.application.port.QueryPredicate;
 import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.domain.EventFactory;
 import dev.ted.tddgame.domain.GameCreated;
@@ -13,7 +12,6 @@ import dev.ted.tddgame.domain.PlayerId;
 import dev.ted.tddgame.domain.PlayerJoined;
 import dev.ted.tddgame.domain.Username;
 import org.jspecify.annotations.NullMarked;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -67,7 +65,6 @@ class EventStoreTest {
     }
 
     @Test
-    @Disabled("Until refactor to Map of subscriber to desired events is done")
     void subscriberNotNotifiedForEventsNotSubscribed() {
         EventStore eventStore = new InMemoryEventStore();
         AppliedEventsSubscriber subscriber = new AppliedEventsSubscriber();
@@ -84,7 +81,7 @@ class EventStoreTest {
     void subscriberNotifiedOnlyWhenDesiredEventAppended() {
         EventStore eventStore = new InMemoryEventStore();
         AppliedEventsSubscriber subscriber = new AppliedEventsSubscriber();
-        eventStore.subscribe(subscriber, new QueryPredicate(MemberRegistered.class));
+        eventStore.subscribe(subscriber, new QueryPredicate(GameCreated.class));
 
         eventStore.append(EventFactory.gameCreated());
 
@@ -218,15 +215,3 @@ class EventStoreTest {
 
 }
 
-class AppliedEventsSubscriber implements EventSubscriber {
-    private final List<StoredEvent> eventsApplied = new ArrayList<>();
-
-    public List<StoredEvent> eventsApplied() {
-        return eventsApplied;
-    }
-
-    @Override
-    public void apply(StoredEvent event) {
-        eventsApplied.add(event);
-    }
-}

@@ -2,6 +2,7 @@ package dev.ted.tddgame.application.port;
 
 import dev.ted.tddgame.jeslib.Event;
 import dev.ted.tddgame.jeslib.EventSubscriber;
+import dev.ted.tddgame.jeslib.QueryPredicate;
 
 import java.util.List;
 

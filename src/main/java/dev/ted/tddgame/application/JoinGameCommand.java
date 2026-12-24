@@ -1,7 +1,6 @@
 package dev.ted.tddgame.application;
 
 import dev.ted.tddgame.application.port.EventStore;
-import dev.ted.tddgame.application.port.QueryPredicate;
 import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.domain.GameCreated;
 import dev.ted.tddgame.domain.GameHandle;
@@ -9,6 +8,7 @@ import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.PlayerId;
 import dev.ted.tddgame.domain.PlayerJoined;
 import dev.ted.tddgame.jeslib.Event;
+import dev.ted.tddgame.jeslib.QueryPredicate;
 import dev.ted.tddgame.jeslib.Result;
 
 import java.util.List;

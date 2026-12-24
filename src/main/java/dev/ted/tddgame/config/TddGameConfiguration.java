@@ -8,7 +8,7 @@ import dev.ted.tddgame.application.Members;
 import dev.ted.tddgame.application.RegisterMemberCommand;
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
-import dev.ted.tddgame.application.port.QueryPredicate;
+import dev.ted.tddgame.jeslib.QueryPredicate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
