@@ -67,8 +67,8 @@ class EventStoreTest {
     @Test
     void subscriberNotNotifiedForEventsNotSubscribed() {
         EventStore eventStore = new InMemoryEventStore();
-        AppliedEventsSubscriber subscriber = new AppliedEventsSubscriber();
-        eventStore.subscribe(subscriber, new QueryPredicate(PlayerJoined.class));
+        AppliedEventsSubscriber subscriber = new AppliedEventsSubscriber(new QueryPredicate(PlayerJoined.class));
+        eventStore.subscribe(subscriber, subscriber.query());
 
         eventStore.append(EventFactory.memberRegistered());
 
@@ -80,8 +80,8 @@ class EventStoreTest {
     @Test
     void subscriberNotifiedOnlyWhenDesiredEventAppended() {
         EventStore eventStore = new InMemoryEventStore();
-        AppliedEventsSubscriber subscriber = new AppliedEventsSubscriber();
-        eventStore.subscribe(subscriber, new QueryPredicate(GameCreated.class));
+        AppliedEventsSubscriber subscriber = new AppliedEventsSubscriber(new QueryPredicate(GameCreated.class));
+        eventStore.subscribe(subscriber, subscriber.query());
 
         eventStore.append(EventFactory.gameCreated());
 

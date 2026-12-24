@@ -8,6 +8,7 @@ import dev.ted.tddgame.jeslib.QueryPredicate;
 public class GamesAvailableToJoinProjector implements EventSubscriber {
     private final GamesAvailableToJoin gamesAvailableToJoin = new GamesAvailableToJoin();
 
+    @Override
     public QueryPredicate query() {
         return new QueryPredicate(GameCreated.class);
     }

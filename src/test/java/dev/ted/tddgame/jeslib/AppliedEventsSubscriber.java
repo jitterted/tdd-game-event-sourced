@@ -7,9 +7,19 @@ import java.util.List;
 
 class AppliedEventsSubscriber implements EventSubscriber {
     private final List<StoredEvent> eventsApplied = new ArrayList<>();
+    private final QueryPredicate queryPredicate;
+
+    public AppliedEventsSubscriber(QueryPredicate queryPredicate) {
+        this.queryPredicate = queryPredicate;
+    }
 
     public List<StoredEvent> eventsApplied() {
         return eventsApplied;
+    }
+
+    @Override
+    public QueryPredicate query() {
+        return queryPredicate;
     }
 
     @Override
