@@ -6,7 +6,6 @@ import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.domain.EventFactory;
 import dev.ted.tddgame.domain.GameCreated;
 import dev.ted.tddgame.domain.GameHandle;
-import dev.ted.tddgame.jeslib.QueryPredicate;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -18,7 +17,7 @@ class GamesAvailableToJoinProjectorTest {
     void projectorUpdatedWhenGameCreatedEventAppendedToEventStore() {
         EventStore eventStore = new InMemoryEventStore();
         GamesAvailableToJoinProjector projector = new GamesAvailableToJoinProjector();
-        eventStore.subscribe(projector, QueryPredicate.allEvents());
+        eventStore.subscribe(projector, projector.query());
 
         eventStore.append(new GameCreated(new GameHandle("tdd-game-90")
                 , "title of game", "creator"));

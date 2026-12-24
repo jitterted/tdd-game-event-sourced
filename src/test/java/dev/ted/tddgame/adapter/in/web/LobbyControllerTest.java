@@ -4,7 +4,6 @@ import dev.ted.tddgame.application.Members;
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
 import dev.ted.tddgame.domain.EventFactory;
-import dev.ted.tddgame.jeslib.QueryPredicate;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ConcurrentModel;
@@ -35,7 +34,7 @@ class LobbyControllerTest {
     void whenUserIsRegisteredAsMember_showLobbyPopulatesModelWithAvailableGames() {
         EventStore eventStore = new InMemoryEventStore();
         GamesAvailableToJoinProjector projector = new GamesAvailableToJoinProjector();
-        eventStore.subscribe(projector, QueryPredicate.allEvents());
+        eventStore.subscribe(projector, projector.query());
         eventStore.append(EventFactory.gameCreatedWithTitle("First Game Title"));
         String registeredUsername = "registered username";
         eventStore.append(EventFactory.memberRegistered(registeredUsername));

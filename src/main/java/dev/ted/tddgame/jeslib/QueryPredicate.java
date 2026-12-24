@@ -1,9 +1,6 @@
 package dev.ted.tddgame.jeslib;
 
 import dev.ted.tddgame.application.port.StoredEvent;
-import dev.ted.tddgame.domain.GameCreated;
-import dev.ted.tddgame.domain.MemberRegistered;
-import dev.ted.tddgame.domain.PlayerJoined;
 
 import java.util.Set;
 import java.util.function.Predicate;
@@ -11,11 +8,6 @@ import java.util.stream.Collectors;
 
 public record QueryPredicate(Set<Class<? extends Event>> eventTypes,
                              Set<Tag> tags) implements Predicate<StoredEvent> {
-
-    @Deprecated // temporary for refactoring EventStore.subscribe()
-    public static QueryPredicate allEvents() {
-        return new QueryPredicate(Set.of(GameCreated.class, MemberRegistered.class, PlayerJoined.class));
-    }
 
     public QueryPredicate(Class<? extends Event> eventType, Tag tag) {
         this(Set.of(eventType), Set.of(tag));
