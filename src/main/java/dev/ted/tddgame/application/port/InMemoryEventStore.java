@@ -43,8 +43,8 @@ public class InMemoryEventStore implements EventStore {
     }
 
     @Override
-    public void subscribe(EventSubscriber eventSubscriber, QueryPredicate queryPredicate) {
-        subscribers.add(eventSubscriber, queryPredicate);
+    public void subscribe(EventSubscriber eventSubscriber) {
+        subscribers.add(eventSubscriber);
     }
 
     @Override

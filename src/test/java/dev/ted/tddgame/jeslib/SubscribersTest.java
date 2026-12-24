@@ -19,9 +19,9 @@ class SubscribersTest {
     void returnsSubscribersDesiringTheEventType() {
         Subscribers subscribers = new Subscribers();
         EventSubscriber desiredEventSubscriber = new AppliedEventsSubscriber(new QueryPredicate(DesiredEvent.class));
-        subscribers.add(desiredEventSubscriber, desiredEventSubscriber.desiredEvents());
+        subscribers.add(desiredEventSubscriber);
         EventSubscriber testEventSubscriber = new AppliedEventsSubscriber(new QueryPredicate(TestEvent.class));
-        subscribers.add(testEventSubscriber, testEventSubscriber.desiredEvents());
+        subscribers.add(testEventSubscriber);
 
         StoredEvent desiredStoredEvent = StoredEvent.forTest(new DesiredEvent());
         assertThat(subscribers.to(desiredStoredEvent))
@@ -33,10 +33,10 @@ class SubscribersTest {
         Subscribers subscribers = new Subscribers();
         EventSubscriber desiredEventWithTagSubscriber = new AppliedEventsSubscriber(
                 new QueryPredicate(DesiredTaggedEvent.class, new DesiredTag("desired")));
-        subscribers.add(desiredEventWithTagSubscriber, desiredEventWithTagSubscriber.desiredEvents());
+        subscribers.add(desiredEventWithTagSubscriber);
         EventSubscriber desiredEventUnwantedTagSubscriber = new AppliedEventsSubscriber(
                 new QueryPredicate(DesiredTaggedEvent.class, new DesiredTag("unwanted")));
-        subscribers.add(desiredEventUnwantedTagSubscriber, desiredEventUnwantedTagSubscriber.desiredEvents());
+        subscribers.add(desiredEventUnwantedTagSubscriber);
 
         StoredEvent storedEvent = StoredEvent.forTest(new DesiredTaggedEvent(new DesiredTag("desired")));
         assertThat(subscribers.to(storedEvent))

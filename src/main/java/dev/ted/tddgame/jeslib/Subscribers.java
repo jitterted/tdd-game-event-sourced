@@ -7,24 +7,17 @@ import java.util.List;
 
 public class Subscribers {
 
-    private final List<Subscription> subscriptions = new ArrayList<>();
+    private final List<EventSubscriber> subscriptions = new ArrayList<>();
 
     public List<EventSubscriber> to(StoredEvent storedEvent) {
         return subscriptions
                 .stream()
-                .filter(subscription -> subscription.matches(storedEvent))
-                .map(Subscription::eventSubscriber)
+                .filter(es -> es.desiredEvents().test(storedEvent))
                 .toList();
     }
 
-    public void add(EventSubscriber eventSubscriber, QueryPredicate queryPredicate) {
-        subscriptions.add(new Subscription(eventSubscriber, queryPredicate));
+    public void add(EventSubscriber eventSubscriber) {
+        subscriptions.add(eventSubscriber);
     }
 
-}
-
-record Subscription(EventSubscriber eventSubscriber, QueryPredicate queryPredicate) {
-    boolean matches(StoredEvent storedEvent) {
-        return queryPredicate.test(storedEvent);
-    }
 }

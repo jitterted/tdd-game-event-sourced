@@ -12,7 +12,7 @@ public interface EventStore {
 
     List<StoredEvent> loadEvents();
 
-    void subscribe(EventSubscriber eventSubscriber, QueryPredicate queryPredicate);
+    void subscribe(EventSubscriber eventSubscriber);
 
     /**
      * QueryPredicate is a combination of a Set<Class<Event>>
