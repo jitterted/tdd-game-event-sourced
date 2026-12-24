@@ -42,7 +42,7 @@ public class TddGameConfiguration {
     @Bean
     GamesAvailableToJoinProjector gamesAvailableToJoinProjector(EventStore eventStore) {
         GamesAvailableToJoinProjector projector = new GamesAvailableToJoinProjector();
-        eventStore.subscribe(projector, projector.query());
+        eventStore.subscribe(projector, projector.desiredEvents());
         return projector;
     }
 

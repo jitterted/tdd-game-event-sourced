@@ -34,7 +34,7 @@ class LobbyControllerTest {
     void whenUserIsRegisteredAsMember_showLobbyPopulatesModelWithAvailableGames() {
         EventStore eventStore = new InMemoryEventStore();
         GamesAvailableToJoinProjector projector = new GamesAvailableToJoinProjector();
-        eventStore.subscribe(projector, projector.query());
+        eventStore.subscribe(projector, projector.desiredEvents());
         eventStore.append(EventFactory.gameCreatedWithTitle("First Game Title"));
         String registeredUsername = "registered username";
         eventStore.append(EventFactory.memberRegistered(registeredUsername));

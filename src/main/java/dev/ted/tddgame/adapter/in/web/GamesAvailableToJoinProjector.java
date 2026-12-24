@@ -9,7 +9,7 @@ public class GamesAvailableToJoinProjector implements EventSubscriber {
     private final GamesAvailableToJoin gamesAvailableToJoin = new GamesAvailableToJoin();
 
     @Override
-    public QueryPredicate query() {
+    public QueryPredicate desiredEvents() {
         return new QueryPredicate(GameCreated.class);
     }
 

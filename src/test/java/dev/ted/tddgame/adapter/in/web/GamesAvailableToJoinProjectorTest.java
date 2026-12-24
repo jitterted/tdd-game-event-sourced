@@ -17,7 +17,7 @@ class GamesAvailableToJoinProjectorTest {
     void projectorUpdatedWhenGameCreatedEventAppendedToEventStore() {
         EventStore eventStore = new InMemoryEventStore();
         GamesAvailableToJoinProjector projector = new GamesAvailableToJoinProjector();
-        eventStore.subscribe(projector, projector.query());
+        eventStore.subscribe(projector, projector.desiredEvents());
 
         eventStore.append(new GameCreated(new GameHandle("tdd-game-90")
                 , "title of game", "creator"));

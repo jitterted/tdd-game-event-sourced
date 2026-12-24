@@ -18,7 +18,7 @@ class AppliedEventsSubscriber implements EventSubscriber {
     }
 
     @Override
-    public QueryPredicate query() {
+    public QueryPredicate desiredEvents() {
         return queryPredicate;
     }
 
