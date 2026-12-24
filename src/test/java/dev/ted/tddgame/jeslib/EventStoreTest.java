@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -213,5 +214,58 @@ class EventStoreTest {
 
     }
 
-}
+    @Nested
+    class EventTest {
 
+        @Test
+        void allEventComponentsThatAreTagsConvertedToStrings() {
+            UUID uuid = UUID.randomUUID();
+            Event event = new MemberRegistered(
+                    new Username("member_username"),
+                    new MemberId(uuid));
+
+            Set<String> tagStrings = new InMemoryEventStore().tagsFrom(event);
+
+            assertThat(tagStrings)
+                    .containsExactlyInAnyOrder(
+                            "username:member_username",
+                            "member:" + uuid);
+        }
+
+        @Test
+        void tagsIncludesComponentThatImplementsTagViaSubInterface() {
+            Event event = new IndirectTaggedEvent(new IndirectTagId("42"));
+
+            assertThat(new InMemoryEventStore().tagsFrom(event))
+                    .as("Tag implemented via a sub-interface of Tag should be included")
+                    .containsExactly("indirect:42");
+        }
+
+        @Test
+        void tagsIncludesComponentDeclaredAsTagInterface() {
+            Event event = new TaggedEvent(new IndirectTagId("42"));
+
+            assertThat(new InMemoryEventStore().tagsFrom(event))
+                    .as("Component declared as the Tag interface itself should be included")
+                    .containsExactly("indirect:42");
+        }
+
+    }
+
+    static record IndirectTagId(String value) implements DirectSubinterfaceOfTag {
+        @Override
+        public String asString() {
+            return "indirect:" + value;
+        }
+
+    }
+
+    static interface DirectSubinterfaceOfTag extends Tag {
+    }
+
+    static record TaggedEvent(Tag tag) implements Event {
+    }
+
+    static record IndirectTaggedEvent(IndirectTagId id) implements Event {
+    }
+}

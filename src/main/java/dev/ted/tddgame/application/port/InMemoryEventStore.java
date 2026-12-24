@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public class InMemoryEventStore implements EventStore {
+public class InMemoryEventStore extends BaseEventStore {
     private final List<StoredEvent> storedEvents = new ArrayList<>();
     private final Subscribers subscribers = new Subscribers();
 
@@ -23,7 +23,7 @@ public class InMemoryEventStore implements EventStore {
                 event.getClass(),
                 UUID.randomUUID(),
                 Instant.now(),
-                event.tags(),
+                tagsFrom(event),
                 event,
                 null // commandId
         );

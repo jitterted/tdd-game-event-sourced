@@ -1,5 +1,6 @@
 package dev.ted.tddgame.application;
 
+import dev.ted.tddgame.application.port.InMemoryEventStore;
 import dev.ted.tddgame.domain.GameHandle;
 import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.jeslib.Event;
@@ -21,7 +22,7 @@ public class EventAssert<E extends Event> extends AbstractObjectAssert<EventAsse
         Set<String> expectedTags = Set.of(gameHandle.asString(),
                                           memberId.asString());
 
-        Assertions.assertThat(actual.tags())
+        Assertions.assertThat(new InMemoryEventStore().tagsFrom(actual))
                   .as("Did not match all expected TAGS")
                   .containsAll(expectedTags);
 

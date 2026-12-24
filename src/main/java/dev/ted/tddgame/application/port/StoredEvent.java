@@ -16,7 +16,9 @@ public record StoredEvent(
         UUID commandId
 ) {
     public static StoredEvent forTest(Event event) {
-        return new StoredEvent(1, event.getClass(), UUID.randomUUID(), Instant.now(),
-                               event.tags(), event, UUID.randomUUID());
+        return new StoredEvent(1, event.getClass(), UUID.randomUUID(),
+                               Instant.now(),
+                               new InMemoryEventStore().tagsFrom(event),
+                               event, UUID.randomUUID());
     }
 }

@@ -3,11 +3,11 @@ Next up:
 
 Game Full Slice
 ---------------
-[ ] Event Subscribers only get desired events
-    [ ] Only send events to subscribers interested in those events
-        [ ] more test variations for Subscribers
-    [ ] Only send events for matching Tags
-        [ ] Move tags() default method to EventStore
+[X] Event Subscribers only get desired events
+    [X] Only send events to subscribers interested in those events
+        [X] more test variations for Subscribers
+    [X] Only send events for matching Tags
+    [X] Move tags() default method to EventStore
 
 Joining Game
 ------------
