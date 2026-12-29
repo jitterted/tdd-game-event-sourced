@@ -32,7 +32,7 @@ class JoinGameCommandTest {
         JoinGameCommand joinGameCommand = new JoinGameCommand(eventStore);
 
         Result<Event, String> result =
-                joinGameCommand.decide(new JoinGameCommand.JoinGameRequest(memberId, gameHandle));
+                joinGameCommand.decide(new JoinGameRequest(memberId, gameHandle));
 
         EventResultAssert.assertThat(result)
                          .succeeded()
@@ -51,7 +51,7 @@ class JoinGameCommandTest {
 
         Result<Event, String> result =
                 joinGameCommand.decide(
-                        new JoinGameCommand.JoinGameRequest(
+                        new JoinGameRequest(
                                 MemberId.createRandom(), gameHandle));
 
         EventResultAssert.assertThat(result)
@@ -72,7 +72,7 @@ class JoinGameCommandTest {
         JoinGameCommand joinGameCommand = new JoinGameCommand(eventStore);
 
         Result<Event, String> result =
-                joinGameCommand.decide(new JoinGameCommand.JoinGameRequest(
+                joinGameCommand.decide(new JoinGameRequest(
                         memberId, gameHandle));
 
         EventResultAssert.assertThat(result)
@@ -93,7 +93,7 @@ class JoinGameCommandTest {
         JoinGameCommand joinGameCommand = new JoinGameCommand(eventStore);
 
         Result<Event, String> result =
-                joinGameCommand.decide(new JoinGameCommand.JoinGameRequest(
+                joinGameCommand.decide(new JoinGameRequest(
                         memberId, otherGameHandle));
 
         EventResultAssert.assertThat(result)

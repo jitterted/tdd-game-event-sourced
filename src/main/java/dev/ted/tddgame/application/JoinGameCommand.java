@@ -27,12 +27,16 @@ public class JoinGameCommand {
     //    also defines Append Condition
     // 🔲 5. undoer: function that emits an event that "reverses" a previous command
 
-    private final EventStore eventStore;
+    private EventStore eventStore;
 
     public JoinGameCommand(EventStore eventStore) {
         this.eventStore = eventStore;
     }
 
+    public JoinGameCommand() {
+    }
+
+    @Deprecated // use decide(Request, Context, etc.)
     public Result<Event, String> decide(JoinGameRequest joinGameRequest) {
         GameHandle gameHandle = joinGameRequest.gameHandle();
         List<Event> events = eventStore.fetch(JoinGameDecisionContext.queryFor(gameHandle))
@@ -54,7 +58,29 @@ public class JoinGameCommand {
                                  gameHandle));
     }
 
-    record JoinGameRequest(MemberId memberId, GameHandle gameHandle) {}
+    public Result<Event, String> decide(JoinGameRequest joinGameRequest, List<StoredEvent> fetchResult) {
+        GameHandle gameHandle = joinGameRequest.gameHandle();
+        List<Event> events = fetchResult.stream().map(StoredEvent::payload).toList();
+        JoinGameDecisionContext decisionContext = new JoinGameDecisionContext(events);
+
+        if (decisionContext.isGameFull()) {
+            return Result.failure("Game '" + gameHandle.gameHandle() + "' is full.");
+        }
+
+        MemberId memberId = joinGameRequest.memberId();
+        if (decisionContext.memberAlreadyInGame(memberId)) {
+            return Result.failure("Member '" + memberId.uuid() + "' is already in game '" + gameHandle.gameHandle());
+        }
+
+        return Result.success(
+                new PlayerJoined(memberId,
+                                 PlayerId.createRandom(),
+                                 gameHandle));
+    }
+
+    public Query queryFor(JoinGameRequest joinGameRequest) {
+        return JoinGameDecisionContext.queryFor(joinGameRequest.gameHandle());
+    }
 }
 
 @SuppressWarnings("ClassCanBeRecord") // because if it's a record, it will have a constructor that takes a boolean for gameFull, which we do not want

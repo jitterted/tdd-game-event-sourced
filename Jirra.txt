@@ -17,8 +17,8 @@ Event Sourcing Infrastructure
                         try again LOOP: reload events and re-decide
                     -- Stale (no more retries available) -->
                         return EXHAUSTED (with a Reason)
-            -- REJECTED -->
-                return REJECTED (with a Reason)
+            -- FAILURE -->
+                return FAILURE (with a Reason)
 
 Game Full Slice
 ---------------
