@@ -2,7 +2,7 @@ package dev.ted.tddgame.application.port;
 
 import dev.ted.tddgame.jeslib.Event;
 import dev.ted.tddgame.jeslib.EventSubscriber;
-import dev.ted.tddgame.jeslib.QueryPredicate;
+import dev.ted.tddgame.jeslib.Query;
 import dev.ted.tddgame.jeslib.Subscribers;
 
 import java.time.Instant;
@@ -48,9 +48,9 @@ public class InMemoryEventStore extends BaseEventStore {
     }
 
     @Override
-    public List<StoredEvent> query(QueryPredicate queryPredicate) {
+    public List<StoredEvent> query(Query query) {
         return storedEvents.stream()
-                           .filter(queryPredicate)
+                           .filter(query::matches)
                            .toList();
     }
 }

@@ -2,8 +2,8 @@ package dev.ted.tddgame.adapter.in.web;
 
 import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.domain.GameCreated;
+import dev.ted.tddgame.jeslib.Clause;
 import dev.ted.tddgame.jeslib.EventSubscriber;
-import dev.ted.tddgame.jeslib.QueryPredicate;
 
 public class GamesAvailableToJoinProjector implements EventSubscriber {
     private final GamesAvailableToJoin gamesAvailableToJoin = new GamesAvailableToJoin();
@@ -13,8 +13,8 @@ public class GamesAvailableToJoinProjector implements EventSubscriber {
     }
 
     @Override
-    public QueryPredicate desiredEvents() {
-        return new QueryPredicate(GameCreated.class);
+    public Clause desiredEvents() {
+        return new Clause(GameCreated.class);
     }
 
     @Override

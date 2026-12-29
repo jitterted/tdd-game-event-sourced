@@ -2,7 +2,7 @@ package dev.ted.tddgame.application.port;
 
 import dev.ted.tddgame.jeslib.Event;
 import dev.ted.tddgame.jeslib.EventSubscriber;
-import dev.ted.tddgame.jeslib.QueryPredicate;
+import dev.ted.tddgame.jeslib.Query;
 
 import java.util.List;
 
@@ -22,5 +22,5 @@ public interface EventStore {
      * QueryPredicate b = TicketAssigned.class, {cust:123-ABC}
      * QueryPredicate c= {TicketSold.class, TicketAssigned.class}, {cust:858-TOP}
      */
-    List<StoredEvent> query(QueryPredicate queryPredicate);
+    List<StoredEvent> query(Query query);
 }

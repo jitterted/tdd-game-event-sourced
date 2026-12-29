@@ -7,7 +7,7 @@ import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.MemberRegistered;
 import dev.ted.tddgame.domain.Username;
-import dev.ted.tddgame.jeslib.QueryPredicate;
+import dev.ted.tddgame.jeslib.Query;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ConcurrentModel;
@@ -59,7 +59,7 @@ class MemberRegistrationControllerTest {
                 .isEqualTo("redirect:/lobby");
 
         // TODO: talk to AssertJ folks, better way to do this to get a nicer field-by-field diff?
-        assertThat(eventStore.query(new QueryPredicate(MemberRegistered.class)))
+        assertThat(eventStore.query(Query.of(MemberRegistered.class)))
                 .as("1 MemberRegistered event should have been appended to the Event Store")
                 .extracting(StoredEvent::payload)
                 .singleElement()

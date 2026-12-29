@@ -1,19 +1,17 @@
 package dev.ted.tddgame.application;
 
 import dev.ted.tddgame.application.port.EventStore;
-import dev.ted.tddgame.application.port.InMemoryEventStore;
 import dev.ted.tddgame.application.port.StoredEvent;
+import dev.ted.tddgame.domain.EventFactory;
 import dev.ted.tddgame.domain.GameHandle;
 import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.PlayerJoined;
 import dev.ted.tddgame.jeslib.Event;
-import dev.ted.tddgame.jeslib.QueryPredicate;
+import dev.ted.tddgame.jeslib.Query;
 import dev.ted.tddgame.jeslib.Result;
-import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import java.util.Arrays;
 import java.util.List;
 
 import static dev.ted.tddgame.domain.EventFactory.gameCreated;
@@ -28,13 +26,13 @@ class JoinGameCommandTest {
     void executeJoinGameForEmptyGameReturnsSuccessfulPlayerJoinedEvent() {
         GameHandle gameHandle = new GameHandle("game to be joined");
         MemberId memberId = MemberId.createRandom();
-        EventStore eventStore = givenEvents(
+        EventStore eventStore = EventFactory.givenEvents(
                 gameCreated(gameHandle),
                 memberRegistered(memberId));
         JoinGameCommand joinGameCommand = new JoinGameCommand(eventStore);
 
         Result<Event, String> result =
-                joinGameCommand.execute(new JoinGameCommand.JoinGameRequest(memberId, gameHandle));
+                joinGameCommand.decide(new JoinGameCommand.JoinGameRequest(memberId, gameHandle));
 
         EventResultAssert.assertThat(result)
                          .succeeded()
@@ -46,13 +44,13 @@ class JoinGameCommandTest {
     @Test
     void joinFullGameReturnsFailureWithNoEventGenerated() {
         GameHandle gameHandle = new GameHandle("game that is full");
-        List<Event> events = gameCreatedFourMembersJoin(gameHandle);
-        EventStore eventStore = givenEvents(events);
+        List<Event> events = EventFactory.gameCreatedFourMembersJoin(gameHandle);
+        EventStore eventStore = EventFactory.givenEvents(events);
 
         JoinGameCommand joinGameCommand = new JoinGameCommand(eventStore);
 
         Result<Event, String> result =
-                joinGameCommand.execute(
+                joinGameCommand.decide(
                         new JoinGameCommand.JoinGameRequest(
                                 MemberId.createRandom(), gameHandle));
 
@@ -66,7 +64,7 @@ class JoinGameCommandTest {
         GameHandle gameHandle = new GameHandle("game to be joined again");
         MemberId memberId = MemberId.createRandom();
         GameHandle otherGameHandle = new GameHandle("other game");
-        EventStore eventStore = givenEvents(
+        EventStore eventStore = EventFactory.givenEvents(
                 gameCreated(gameHandle),
                 memberRegistered(memberId),
                 playerJoined(gameHandle, memberId),
@@ -74,7 +72,7 @@ class JoinGameCommandTest {
         JoinGameCommand joinGameCommand = new JoinGameCommand(eventStore);
 
         Result<Event, String> result =
-                joinGameCommand.execute(new JoinGameCommand.JoinGameRequest(
+                joinGameCommand.decide(new JoinGameCommand.JoinGameRequest(
                         memberId, gameHandle));
 
         EventResultAssert.assertThat(result)
@@ -87,7 +85,7 @@ class JoinGameCommandTest {
         GameHandle gameHandle = new GameHandle("first game to be joined");
         MemberId memberId = MemberId.createRandom();
         GameHandle otherGameHandle = new GameHandle("other game to be joined");
-        EventStore eventStore = givenEvents(
+        EventStore eventStore = EventFactory.givenEvents(
                 gameCreated(gameHandle),
                 memberRegistered(memberId),
                 playerJoined(gameHandle, memberId),
@@ -95,39 +93,11 @@ class JoinGameCommandTest {
         JoinGameCommand joinGameCommand = new JoinGameCommand(eventStore);
 
         Result<Event, String> result =
-                joinGameCommand.execute(new JoinGameCommand.JoinGameRequest(
+                joinGameCommand.decide(new JoinGameCommand.JoinGameRequest(
                         memberId, otherGameHandle));
 
         EventResultAssert.assertThat(result)
                 .succeeded();
-    }
-
-    private static @NonNull List<Event> gameCreatedFourMembersJoin(GameHandle gameHandle) {
-        MemberId memberId1 = MemberId.createRandom();
-        MemberId memberId2 = MemberId.createRandom();
-        MemberId memberId3 = MemberId.createRandom();
-        MemberId memberId4 = MemberId.createRandom();
-        return List.of(gameCreated(gameHandle),
-                       memberRegistered(memberId1),
-                       memberRegistered(memberId2),
-                       memberRegistered(memberId3),
-                       memberRegistered(memberId4),
-                       playerJoined(gameHandle, memberId1),
-                       playerJoined(gameHandle, memberId2),
-                       playerJoined(gameHandle, memberId3),
-                       playerJoined(gameHandle, memberId4));
-    }
-
-    private static @NonNull EventStore givenEvents(Event... events) {
-        return givenEvents(Arrays.asList(events));
-    }
-
-    private static @NonNull EventStore givenEvents(List<Event> eventList) {
-        EventStore eventStore = new InMemoryEventStore();
-        for (Event event : eventList) {
-            eventStore.append(event);
-        }
-        return eventStore;
     }
 
     @Nested
@@ -188,7 +158,7 @@ class JoinGameCommandTest {
             MemberId member2joinedGame2 = MemberId.createRandom();
             MemberId member3joinedGame2 = MemberId.createRandom();
             PlayerJoined playerJoinedWithMember1JoinedGame1 = playerJoined(gameHandle1, member1joinedGame1);
-            EventStore eventStore = givenEvents(
+            EventStore eventStore = EventFactory.givenEvents(
                     gameCreated(gameHandle1),
                     memberRegistered(member1joinedGame1),
                     playerJoinedWithMember1JoinedGame1,
@@ -199,7 +169,7 @@ class JoinGameCommandTest {
                     playerJoined(gameHandle2, member2joinedGame2),
                     playerJoined(gameHandle2, member3joinedGame2));
 
-            QueryPredicate game1with1player =
+            Query game1with1player =
                     JoinGameDecisionContext.queryFor(gameHandle1);
 
             assertThat(eventStore.query(game1with1player))

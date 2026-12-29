@@ -7,11 +7,9 @@ import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.MemberRegistered;
 import dev.ted.tddgame.domain.Username;
 import dev.ted.tddgame.jeslib.Event;
-import dev.ted.tddgame.jeslib.QueryPredicate;
+import dev.ted.tddgame.jeslib.Query;
 import dev.ted.tddgame.jeslib.Result;
 import org.junit.jupiter.api.Test;
-
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.*;
 
@@ -36,9 +34,9 @@ class RegisterMemberCommandTest {
         assertThat(result.successValue())
                 .isEqualTo(memberRegistered);
         assertThat(eventStore.query(
-                new QueryPredicate(
-                        MemberRegistered.class,
-                        Set.of(username, memberId))))
+                Query.or(
+                    Query.of(MemberRegistered.class, username),
+                    Query.of(MemberRegistered.class, memberId))))
                 .extracting(StoredEvent::payload)
                 .containsExactly(memberRegistered);
     }

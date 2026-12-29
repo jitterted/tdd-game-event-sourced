@@ -1,18 +1,16 @@
 package dev.ted.tddgame.application.port;
 
 import dev.ted.tddgame.jeslib.Event;
-import dev.ted.tddgame.jeslib.EventSubscriber;
-import dev.ted.tddgame.jeslib.QueryPredicate;
 import dev.ted.tddgame.jeslib.Tag;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.RecordComponent;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 public abstract class BaseEventStore implements EventStore {
+
     public Set<String> tagsFrom(Event event) {
         Set<String> tagStrings = new HashSet<>();
         for (RecordComponent recordComponent : event.getClass().getRecordComponents()) {
@@ -33,15 +31,4 @@ public abstract class BaseEventStore implements EventStore {
         return tagStrings;
     }
 
-    @Override
-    public abstract StoredEvent append(Event event);
-
-    @Override
-    public abstract List<StoredEvent> loadEvents();
-
-    @Override
-    public abstract void subscribe(EventSubscriber eventSubscriber);
-
-    @Override
-    public abstract List<StoredEvent> query(QueryPredicate queryPredicate);
 }

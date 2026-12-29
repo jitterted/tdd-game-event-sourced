@@ -8,11 +8,10 @@ import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.PlayerId;
 import dev.ted.tddgame.domain.PlayerJoined;
 import dev.ted.tddgame.jeslib.Event;
-import dev.ted.tddgame.jeslib.QueryPredicate;
+import dev.ted.tddgame.jeslib.Query;
 import dev.ted.tddgame.jeslib.Result;
 
 import java.util.List;
-import java.util.Set;
 
 public class JoinGameCommand {
 
@@ -35,7 +34,7 @@ public class JoinGameCommand {
         this.eventStore = eventStore;
     }
 
-    public Result<Event, String> execute(JoinGameRequest joinGameRequest) {
+    public Result<Event, String> decide(JoinGameRequest joinGameRequest) {
         GameHandle gameHandle = joinGameRequest.gameHandle();
         List<Event> events = eventStore.query(JoinGameDecisionContext.queryFor(gameHandle))
                                        .stream().map(StoredEvent::payload).toList();
@@ -73,10 +72,11 @@ class JoinGameDecisionContext {
         gameFull = events.size() >= 5;
     }
 
-    static QueryPredicate queryFor(GameHandle gameHandle) {
-        return new QueryPredicate(
-                Set.of(GameCreated.class, PlayerJoined.class),
-                gameHandle);
+    static Query queryFor(GameHandle gameHandle) {
+        return Query.or(
+                Query.of(GameCreated.class, gameHandle),
+                Query.of(PlayerJoined.class, gameHandle)
+        );
     }
 
     public boolean isGameFull() {

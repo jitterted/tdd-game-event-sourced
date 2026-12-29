@@ -1,13 +1,31 @@
 Next up:
 ========
 
+Event Sourcing Infrastructure
+-----------------------------
+[ ] Need a Command Executor/Handler that invokes a Command and if success, does a Conditional Append, and if that succeeds, then returns successfully.
+
+    <Typed>Request (data from UI/API) ->
+        load events using QueryPredicate
+        invoke <Typed>Decider ->
+            -- SUCCESS -->
+                Conditionally Append ->
+                    -- Appended -->
+                        return COMPLETED
+                    -- Stale (and not exhausted retries) -->
+                        try again LOOP: reload events and re-decide
+                    -- Stale (no more retries available) -->
+                        return EXHAUSTED (with a Reason)
+            -- REJECTED -->
+                return REJECTED (with a Reason)
+
 Game Full Slice
 ---------------
-[X] Event Subscribers only get desired events
-    [X] Only send events to subscribers interested in those events
-        [X] more test variations for Subscribers
-    [X] Only send events for matching Tags
-    [X] Move tags() default method to EventStore
+[ ] GameFullProcessor
+    [ ] is an EventSubscriber, desires GameCreated and PlayerJoined events
+        [X] updates embedded projection
+        [ ] when a game reaches player full, executes the mark game as full command
+
 
 Joining Game
 ------------
@@ -26,7 +44,17 @@ Joining Game
 CLEAN UP
 ========
 
+[ ] More tests against the Clause.matches method to clarify that the tag match is an AND (i.e., must match all tags from the query)
+
+[ ] Add JSpecify compilation support
+
 [ ] Generate MemberId upon registration (execution of the command after the POST), instead of preloading the form with a MemberId.
+
+[X] Event Subscribers only get desired events
+    [X] Only send events to subscribers interested in those events
+        [X] more test variations for Subscribers
+    [X] Only send events for matching Tags
+    [X] Move tags() default method to EventStore
 
 
 DEFERRED

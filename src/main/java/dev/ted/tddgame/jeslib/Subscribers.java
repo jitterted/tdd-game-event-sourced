@@ -12,7 +12,7 @@ public class Subscribers {
     public List<EventSubscriber> to(StoredEvent storedEvent) {
         return subscriptions
                 .stream()
-                .filter(es -> es.desiredEvents().test(storedEvent))
+                .filter(subscriber -> subscriber.desiredEvents().matches(storedEvent))
                 .toList();
     }
 

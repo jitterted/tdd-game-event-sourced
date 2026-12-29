@@ -5,13 +5,10 @@ import dev.ted.tddgame.application.port.InMemoryEventStore;
 import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.domain.EventFactory;
 import dev.ted.tddgame.domain.GameCreated;
-import dev.ted.tddgame.domain.GameHandle;
 import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.MemberRegistered;
-import dev.ted.tddgame.domain.PlayerId;
 import dev.ted.tddgame.domain.PlayerJoined;
 import dev.ted.tddgame.domain.Username;
-import org.jspecify.annotations.NullMarked;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -23,18 +20,6 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.*;
 
 class EventStoreTest {
-
-    @NullMarked
-    public static PlayerJoined playerJoined() {
-        return playerJoined("irrelevant-game-handle");
-    }
-
-    @NullMarked
-    public static PlayerJoined playerJoined(String gameHandle) {
-        return new PlayerJoined(MemberId.createRandom(),
-                                PlayerId.createRandom(),
-                                new GameHandle(gameHandle));
-    }
 
     @Test
     void eventAssignedEventSequenceStartingWith1WhenAppendedAndReturned() {
@@ -68,7 +53,7 @@ class EventStoreTest {
     @Test
     void subscriberNotNotifiedForEventsNotSubscribed() {
         EventStore eventStore = new InMemoryEventStore();
-        AppliedEventsSubscriber subscriber = new AppliedEventsSubscriber(new QueryPredicate(PlayerJoined.class));
+        AppliedEventsSubscriber subscriber = new AppliedEventsSubscriber(new Clause(PlayerJoined.class));
         eventStore.subscribe(subscriber);
 
         eventStore.append(EventFactory.memberRegistered());
@@ -81,7 +66,7 @@ class EventStoreTest {
     @Test
     void subscriberNotifiedOnlyWhenDesiredEventAppended() {
         EventStore eventStore = new InMemoryEventStore();
-        AppliedEventsSubscriber subscriber = new AppliedEventsSubscriber(new QueryPredicate(GameCreated.class));
+        AppliedEventsSubscriber subscriber = new AppliedEventsSubscriber(new Clause(GameCreated.class));
         eventStore.subscribe(subscriber);
 
         eventStore.append(EventFactory.gameCreated());
@@ -95,108 +80,6 @@ class EventStoreTest {
                 .first()
                 .extracting(StoredEvent::payload)
                 .isExactlyInstanceOf(GameCreated.class);
-    }
-
-    @Test
-    void queryReturnsAllEventsMatchingSingleEventType() {
-        EventStore eventStore = new InMemoryEventStore();
-        eventStore.append(EventFactory.gameCreatedWithTitle("first"));
-        eventStore.append(EventFactory.gameCreatedWithTitle("second"));
-        eventStore.append(EventFactory.memberRegistered("blue"));
-
-        List<StoredEvent> events = eventStore.query(
-                new QueryPredicate(GameCreated.class));
-
-        assertThat(events)
-                .hasSize(2)
-                .extracting(StoredEvent::payload)
-                .hasOnlyElementsOfType(GameCreated.class);
-    }
-
-    @Test
-    void queryReturnsAllEventsMatchingMultipleEventTypes() {
-        EventStore eventStore = new InMemoryEventStore();
-        eventStore.append(EventFactory.gameCreatedWithTitle("first"));
-        eventStore.append(EventFactory.gameCreatedWithTitle("second"));
-        eventStore.append(playerJoined());
-        eventStore.append(EventFactory.memberRegistered("blue"));
-
-        List<StoredEvent> events = eventStore.query(
-                new QueryPredicate(Set.of(GameCreated.class,
-                                          PlayerJoined.class)));
-
-        assertThat(events)
-                .hasSize(3)
-                .extracting(StoredEvent::payload)
-                .hasOnlyElementsOfTypes(GameCreated.class, PlayerJoined.class);
-    }
-
-    @Test
-    void queryReturnsEventsMatchingSingleEventTypeAndSingleTag() {
-        EventStore eventStore = new InMemoryEventStore();
-        eventStore.append(EventFactory.gameCreatedWithTitle("first"));
-        eventStore.append(EventFactory.memberRegistered("my_username"));
-        MemberRegistered blueMemberRegistered =
-                EventFactory.memberRegistered("blue");
-        eventStore.append(blueMemberRegistered);
-
-        QueryPredicate memberQueryPredicate =
-                new QueryPredicate(MemberRegistered.class,
-                                   new Username("blue"));
-        List<StoredEvent> events = eventStore.query(memberQueryPredicate);
-
-        assertThat(events)
-                .extracting(StoredEvent::payload)
-                .containsExactly(blueMemberRegistered);
-    }
-
-    @Test
-    void eventsMatchingMultipleTypesAndSingleTag() {
-        EventStore eventStore = new InMemoryEventStore();
-        String gameHandle = "single-game-handle";
-        GameCreated gameCreated = EventFactory.gameCreated(gameHandle);
-        eventStore.append(gameCreated);
-        eventStore.append(EventFactory.gameCreated());
-        eventStore.append(EventFactory.memberRegistered());
-        PlayerJoined playerJoined = playerJoined(gameHandle);
-        eventStore.append(playerJoined);
-
-        QueryPredicate queryPredicate =
-                new QueryPredicate(Set.of(GameCreated.class, PlayerJoined.class),
-                                   new GameHandle(gameHandle));
-        List<StoredEvent> events = eventStore.query(queryPredicate);
-
-        assertThat(events)
-                .extracting(StoredEvent::payload)
-                .containsExactlyInAnyOrder(gameCreated, playerJoined);
-    }
-
-    @Test
-    void eventsMatchingSingleEventTypeAndMultipleTags() {
-        EventStore eventStore = new InMemoryEventStore();
-        String gameHandle = "game-handle-to-join";
-        eventStore.append(EventFactory.gameCreated(gameHandle));
-        PlayerJoined findThisPlayerJoined = playerJoined(gameHandle);
-        eventStore.append(findThisPlayerJoined);
-        PlayerJoined doNotFindThisPlayerJoined = playerJoined(gameHandle);
-        eventStore.append(doNotFindThisPlayerJoined);
-
-        QueryPredicate queryPredicate =
-                new QueryPredicate(PlayerJoined.class,
-                                   Set.of(
-                                   findThisPlayerJoined.gameHandle(),
-                                   findThisPlayerJoined.memberId()));
-        List<StoredEvent> events = eventStore.query(queryPredicate);
-
-        assertThat(events)
-                .extracting(StoredEvent::payload)
-                .containsExactly(findThisPlayerJoined);
-    }
-
-    // Needs multiple different event types that share 2 (or more) Tag types
-    // e.g., PlayerJoined and PlayerDiscardedCard (or some test-only event)
-    void eventsMatchingMultipleEventTypesAndMultipleTags() {
-
     }
 
     @Nested
