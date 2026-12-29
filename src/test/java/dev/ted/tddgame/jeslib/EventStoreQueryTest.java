@@ -30,7 +30,7 @@ class EventStoreQueryTest {
         eventStore.append(gameCreatedWithTitle("second"));
         eventStore.append(memberRegistered("blue"));
 
-        List<StoredEvent> events = eventStore.query(
+        List<StoredEvent> events = eventStore.fetch(
                 Query.of(GameCreated.class));
 
         assertThat(events)
@@ -48,7 +48,7 @@ class EventStoreQueryTest {
         eventStore.append(playerJoined());
         eventStore.append(memberRegistered("blue"));
 
-        List<StoredEvent> events = eventStore.query(
+        List<StoredEvent> events = eventStore.fetch(
                 Query.of(GameCreated.class, PlayerJoined.class));
 
         assertThat(events)
@@ -66,7 +66,7 @@ class EventStoreQueryTest {
                 memberRegistered("blue");
         eventStore.append(blueMemberRegistered);
 
-        List<StoredEvent> events = eventStore.query(
+        List<StoredEvent> events = eventStore.fetch(
                 Query.of(MemberRegistered.class, new Username("blue"))
         );
 
@@ -87,7 +87,7 @@ class EventStoreQueryTest {
         eventStore.append(playerJoined);
 
         GameHandle gameHandleTag = new GameHandle(gameHandle);
-        List<StoredEvent> events = eventStore.query(
+        List<StoredEvent> events = eventStore.fetch(
                 Query.or(
                         Query.of(GameCreated.class, gameHandleTag),
                         Query.of(PlayerJoined.class, gameHandleTag)
@@ -113,7 +113,7 @@ class EventStoreQueryTest {
                            Set.of(
                                    findThisPlayerJoined.gameHandle(),
                                    findThisPlayerJoined.memberId()));
-        List<StoredEvent> events = eventStore.query(query);
+        List<StoredEvent> events = eventStore.fetch(query);
 
         assertThat(events)
                 .extracting(StoredEvent::payload)
@@ -135,7 +135,7 @@ class EventStoreQueryTest {
         Query query = Query.or(
                 Query.of(GameCreated.class, desiredGameHandle),
                 Query.of(MemberRegistered.class, desiredMemberId));
-        List<StoredEvent> events = eventStore.query(query);
+        List<StoredEvent> events = eventStore.fetch(query);
 
         assertThat(events)
                 .extracting(StoredEvent::payload)

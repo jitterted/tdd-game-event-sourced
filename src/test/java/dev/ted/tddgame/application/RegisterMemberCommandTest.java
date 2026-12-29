@@ -33,7 +33,7 @@ class RegisterMemberCommandTest {
         MemberRegistered memberRegistered = new MemberRegistered(username, memberId);
         assertThat(result.successValue())
                 .isEqualTo(memberRegistered);
-        assertThat(eventStore.query(
+        assertThat(eventStore.fetch(
                 Query.or(
                     Query.of(MemberRegistered.class, username),
                     Query.of(MemberRegistered.class, memberId))))

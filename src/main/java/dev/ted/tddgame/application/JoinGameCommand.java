@@ -17,16 +17,15 @@ public class JoinGameCommand {
 
     // What's in a COMMAND:
     // ✅ 1. command request inputs = Join Game Request
-    // [] 2. subject state READ MODEL ("entity"-like) = Game entity
-    //      a. QUERY to the event store
-    //      b. Event Handling to build READ MODEL
-    // 3. (optional) other derived state (READ MODEL) = Player details
-    //    a. QUERY to the event store
-    //    b. Event Handling to build READ MODEL
-    // 4. (optional) fetch external info (I/O)
-    // 5. decider: function that takes 1-4 and emits event
+    // 🔲 2. Query that fetches all events needed to derive decision state
+    //       Some derived state may look like an "entity", e.g., is the Game full?
+    //       Other derived state (outside of the "entity"), e.g., is this Member a Player in more than 2 games?
+    //         a. QUERY to the event store supplied to the Command Executor
+    //         b. Event Handling to build READ MODEL (derived state)
+    // 🔲 3. (optional) fetch external info (I/O)
+    // 🔲 4. decider: function that takes 1, 2, and 3 and emits an event (if invariants hold)
     //    also defines Append Condition
-    // 6. undoer: function that emits an event that "reverses" a previous command
+    // 🔲 5. undoer: function that emits an event that "reverses" a previous command
 
     private final EventStore eventStore;
 
@@ -36,7 +35,7 @@ public class JoinGameCommand {
 
     public Result<Event, String> decide(JoinGameRequest joinGameRequest) {
         GameHandle gameHandle = joinGameRequest.gameHandle();
-        List<Event> events = eventStore.query(JoinGameDecisionContext.queryFor(gameHandle))
+        List<Event> events = eventStore.fetch(JoinGameDecisionContext.queryFor(gameHandle))
                                        .stream().map(StoredEvent::payload).toList();
         JoinGameDecisionContext decisionContext = new JoinGameDecisionContext(events);
 

@@ -48,7 +48,7 @@ public class InMemoryEventStore extends BaseEventStore {
     }
 
     @Override
-    public List<StoredEvent> query(Query query) {
+    public List<StoredEvent> fetch(Query query) {
         return storedEvents.stream()
                            .filter(query::matches)
                            .toList();

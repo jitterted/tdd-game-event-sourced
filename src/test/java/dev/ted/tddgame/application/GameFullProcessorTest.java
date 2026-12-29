@@ -45,7 +45,7 @@ class GameFullProcessorTest {
 
         eventStore.append(EventFactory.playerJoined(gameHandle, MemberId.createRandom()));
 
-        List<StoredEvent> events = eventStore.query(
+        List<StoredEvent> events = eventStore.fetch(
                 Query.of(GameIsFull.class));
         System.out.println(eventStore.loadEvents().stream().map(StoredEvent::payload).toList());
         assertThat(events)

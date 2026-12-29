@@ -172,7 +172,7 @@ class JoinGameCommandTest {
             Query game1with1player =
                     JoinGameDecisionContext.queryFor(gameHandle1);
 
-            assertThat(eventStore.query(game1with1player))
+            assertThat(eventStore.fetch(game1with1player))
                     .map(StoredEvent::payload)
                     .containsExactly(
                             gameCreated(gameHandle1),

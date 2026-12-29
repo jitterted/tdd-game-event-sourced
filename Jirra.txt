@@ -3,10 +3,11 @@ Next up:
 
 Event Sourcing Infrastructure
 -----------------------------
-[ ] Need a Command Executor/Handler that invokes a Command and if success, does a Conditional Append, and if that succeeds, then returns successfully.
+[ ] Need a Command Executor (Handler) that invokes a Command and if success, does a Conditional Append, and if that succeeds, then returns successfully.
 
     <Typed>Request (data from UI/API) ->
-        load events using QueryPredicate
+
+        fetch events using Command.queryFor() that returns Query
         invoke <Typed>Decider ->
             -- SUCCESS -->
                 Conditionally Append ->

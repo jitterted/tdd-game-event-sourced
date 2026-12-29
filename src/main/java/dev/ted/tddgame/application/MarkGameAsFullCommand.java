@@ -22,7 +22,7 @@ public class MarkGameAsFullCommand {
 
     public Result<Event, String> execute(MarkGameAsFullRequest request) {
         GameHandle gameHandle = request.gameHandle();
-        List<StoredEvent> events = eventStore.query(queryFor(gameHandle));
+        List<StoredEvent> events = eventStore.fetch(queryFor(gameHandle));
         if (new MarkGameAsFullDecisionContext(events).isGameFull()) {
             return Result.success(new GameIsFull(gameHandle));
         }

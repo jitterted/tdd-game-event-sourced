@@ -31,7 +31,7 @@ public class Members {
     }
 
     private Optional<StoredEvent> memberRegisteredEventsFor(Username username) {
-        List<StoredEvent> foundEvents = eventStore.query(memberForUsernamePredicate(username));
+        List<StoredEvent> foundEvents = eventStore.fetch(memberForUsernamePredicate(username));
         ensureOnlyZeroOrOneFoundEvents(username, foundEvents);
         return foundEvents.stream().findFirst();
     }

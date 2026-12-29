@@ -59,7 +59,7 @@ class MemberRegistrationControllerTest {
                 .isEqualTo("redirect:/lobby");
 
         // TODO: talk to AssertJ folks, better way to do this to get a nicer field-by-field diff?
-        assertThat(eventStore.query(Query.of(MemberRegistered.class)))
+        assertThat(eventStore.fetch(Query.of(MemberRegistered.class)))
                 .as("1 MemberRegistered event should have been appended to the Event Store")
                 .extracting(StoredEvent::payload)
                 .singleElement()
