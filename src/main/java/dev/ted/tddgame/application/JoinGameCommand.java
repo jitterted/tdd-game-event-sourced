@@ -1,6 +1,5 @@
 package dev.ted.tddgame.application;
 
-import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.domain.GameCreated;
 import dev.ted.tddgame.domain.GameHandle;
@@ -17,46 +16,15 @@ public class JoinGameCommand {
 
     // What's in a COMMAND:
     // ✅ 1. command request inputs = Join Game Request
-    // 🔲 2. Query that fetches all events needed to derive decision state
+    // ✅ 2. Query that fetches all events needed to derive decision state
     //       Some derived state may look like an "entity", e.g., is the Game full?
     //       Other derived state (outside of the "entity"), e.g., is this Member a Player in more than 2 games?
     //         a. QUERY to the event store supplied to the Command Executor
     //         b. Event Handling to build READ MODEL (derived state)
     // 🔲 3. (optional) fetch external info (I/O)
-    // 🔲 4. decider: function that takes 1, 2, and 3 and emits an event (if invariants hold)
+    // ✅ 4. decider: function that takes 1, 2, and 3 and emits an event (if invariants hold)
     //    also defines Append Condition
     // 🔲 5. undoer: function that emits an event that "reverses" a previous command
-
-    private EventStore eventStore;
-
-    public JoinGameCommand(EventStore eventStore) {
-        this.eventStore = eventStore;
-    }
-
-    public JoinGameCommand() {
-    }
-
-    @Deprecated // use decide(Request, Context, etc.)
-    public Result<Event, String> decide(JoinGameRequest joinGameRequest) {
-        GameHandle gameHandle = joinGameRequest.gameHandle();
-        List<Event> events = eventStore.fetch(JoinGameDecisionContext.queryFor(gameHandle))
-                                       .stream().map(StoredEvent::payload).toList();
-        JoinGameDecisionContext decisionContext = new JoinGameDecisionContext(events);
-
-        if (decisionContext.isGameFull()) {
-            return Result.failure("Game '" + gameHandle.gameHandle() + "' is full.");
-        }
-
-        MemberId memberId = joinGameRequest.memberId();
-        if (decisionContext.memberAlreadyInGame(memberId)) {
-            return Result.failure("Member '" + memberId.uuid() + "' is already in game '" + gameHandle.gameHandle());
-        }
-
-        return Result.success(
-                new PlayerJoined(memberId,
-                                 PlayerId.createRandom(),
-                                 gameHandle));
-    }
 
     public Result<Event, String> decide(JoinGameRequest joinGameRequest, List<StoredEvent> fetchResult) {
         GameHandle gameHandle = joinGameRequest.gameHandle();

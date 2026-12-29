@@ -29,10 +29,11 @@ class JoinGameCommandTest {
         EventStore eventStore = EventFactory.givenEvents(
                 gameCreated(gameHandle),
                 memberRegistered(memberId));
-        JoinGameCommand joinGameCommand = new JoinGameCommand(eventStore);
+        JoinGameCommand joinGameCommand = new JoinGameCommand();
 
-        Result<Event, String> result =
-                joinGameCommand.decide(new JoinGameRequest(memberId, gameHandle));
+        JoinGameRequest request = new JoinGameRequest(memberId, gameHandle);
+        Result<Event, String> result = joinGameCommand.decide(
+                request, eventStore.fetch(joinGameCommand.queryFor(request)));
 
         EventResultAssert.assertThat(result)
                          .succeeded()
@@ -47,12 +48,12 @@ class JoinGameCommandTest {
         List<Event> events = EventFactory.gameCreatedFourMembersJoin(gameHandle);
         EventStore eventStore = EventFactory.givenEvents(events);
 
-        JoinGameCommand joinGameCommand = new JoinGameCommand(eventStore);
+        JoinGameCommand joinGameCommand = new JoinGameCommand();
 
-        Result<Event, String> result =
-                joinGameCommand.decide(
-                        new JoinGameRequest(
-                                MemberId.createRandom(), gameHandle));
+        JoinGameRequest request = new JoinGameRequest(
+                MemberId.createRandom(), gameHandle);
+        Result<Event, String> result = joinGameCommand.decide(
+                request, eventStore.fetch(joinGameCommand.queryFor(request)));
 
         EventResultAssert.assertThat(result)
                 .failed()
@@ -69,11 +70,11 @@ class JoinGameCommandTest {
                 memberRegistered(memberId),
                 playerJoined(gameHandle, memberId),
                 gameCreated(otherGameHandle));
-        JoinGameCommand joinGameCommand = new JoinGameCommand(eventStore);
+        JoinGameCommand joinGameCommand = new JoinGameCommand();
 
-        Result<Event, String> result =
-                joinGameCommand.decide(new JoinGameRequest(
-                        memberId, gameHandle));
+        JoinGameRequest request = new JoinGameRequest(memberId, gameHandle);
+        Result<Event, String> result = joinGameCommand.decide(
+                request, eventStore.fetch(joinGameCommand.queryFor(request)));
 
         EventResultAssert.assertThat(result)
                 .failed()
@@ -90,11 +91,11 @@ class JoinGameCommandTest {
                 memberRegistered(memberId),
                 playerJoined(gameHandle, memberId),
                 gameCreated(otherGameHandle));
-        JoinGameCommand joinGameCommand = new JoinGameCommand(eventStore);
+        JoinGameCommand joinGameCommand = new JoinGameCommand();
 
-        Result<Event, String> result =
-                joinGameCommand.decide(new JoinGameRequest(
-                        memberId, otherGameHandle));
+        JoinGameRequest request = new JoinGameRequest(memberId, otherGameHandle);
+        Result<Event, String> result = joinGameCommand.decide(
+                request, eventStore.fetch(joinGameCommand.queryFor(request)));
 
         EventResultAssert.assertThat(result)
                 .succeeded();
