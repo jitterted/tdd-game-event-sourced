@@ -11,8 +11,6 @@ import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.PlayerJoined;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-
 import static dev.ted.tddgame.domain.EventFactory.gameCreated;
 import static dev.ted.tddgame.domain.EventFactory.memberRegistered;
 import static org.assertj.core.api.Assertions.*;
@@ -29,21 +27,15 @@ public class CommandExecutorTest {
         );
         JoinGameCommand command = new JoinGameCommand();
         JoinGameRequest joinGameRequest = new JoinGameRequest(memberId, gameHandle);
-        Query decisionQuery = command.queryFor(joinGameRequest); // based on the Request
-        List<StoredEvent> fetchResult = eventStore.fetch(decisionQuery);
-        Result<Event, String> result = command.decide(
-                joinGameRequest, fetchResult);
-        if (result.isSuccess()) {
-            eventStore.append(result.successValue());
-        } else {
-            fail("Command should not have failed.");
-        }
 
-        assertThat(eventStore.fetch(decisionQuery))
+        new CommandExecutor(eventStore).execute(command, joinGameRequest);
+
+        assertThat(eventStore.fetch(command.queryFor(joinGameRequest)))
                 .hasSize(2)
                 .extracting(StoredEvent::payload)
                 .hasExactlyElementsOfTypes(
                         GameCreated.class,
                         PlayerJoined.class);
     }
+
 }

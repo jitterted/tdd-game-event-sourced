@@ -19,6 +19,7 @@ Event Sourcing Infrastructure
                         try again LOOP: reload events and re-decide
                     -- Stale (no more retries available) -->
                         return EXHAUSTED (with a Reason)
+                    -- Failure (something went wrong at a DB level)
             -- FAILURE -->
                 return FAILURE (with a Reason)
 
