@@ -8,6 +8,7 @@ import dev.ted.tddgame.application.Members;
 import dev.ted.tddgame.application.RegisterMemberCommand;
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
+import dev.ted.tddgame.jeslib.CommandExecutor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -19,6 +20,12 @@ public class TddGameConfiguration {
         return new PermutationBasedHumanReadableIdGenerator();
     }
 
+    @Bean
+    CommandExecutor commandExecutor(EventStore eventStore) {
+        return new CommandExecutor(eventStore);
+    }
+
+    @Deprecated // use command executor
     @Bean
     CreateGameCommand supplyCreateGameCommand(EventStore eventStore) {
         return new CreateGameCommand(eventStore);

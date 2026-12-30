@@ -3,6 +3,8 @@ package dev.ted.tddgame.adapter.in.web;
 import com.github.kkuegler.HumanReadableIdGenerator;
 import com.github.kkuegler.PermutationBasedHumanReadableIdGenerator;
 import dev.ted.tddgame.application.CreateGameCommand;
+import dev.ted.tddgame.application.port.InMemoryEventStore;
+import dev.ted.tddgame.jeslib.CommandExecutor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -16,23 +18,28 @@ public class CreateGameController {
 
     private final HumanReadableIdGenerator idGenerator;
     private final CreateGameCommand createGameCommand;
+    private final CommandExecutor commandExecutor;
 
     public CreateGameController(HumanReadableIdGenerator idGenerator,
-                                CreateGameCommand createGameCommand) {
+                                CreateGameCommand createGameCommand,
+                                CommandExecutor commandExecutor) {
         this.idGenerator = idGenerator;
         this.createGameCommand = createGameCommand;
+        this.commandExecutor = commandExecutor;
     }
 
     static @NonNull CreateGameController createForTest(String gameHandle) {
         HumanReadableIdGenerator singletonGenerator = () -> gameHandle;
         return new CreateGameController(singletonGenerator,
-                                        CreateGameCommand.createForTest());
+                                        CreateGameCommand.createForTest(),
+                                        new CommandExecutor(new InMemoryEventStore()));
     }
 
     static @NonNull CreateGameController createForTest(CreateGameCommand createGameCommand) {
         return new CreateGameController(
                 new PermutationBasedHumanReadableIdGenerator(),
-                createGameCommand);
+                createGameCommand,
+                new CommandExecutor(new InMemoryEventStore()));
     }
 
     @GetMapping("/create-game")
