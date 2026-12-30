@@ -47,7 +47,11 @@ public class JoinGameCommand {
     }
 
     public Query queryFor(JoinGameRequest joinGameRequest) {
-        return JoinGameDecisionContext.queryFor(joinGameRequest.gameHandle());
+        GameHandle gameHandle = joinGameRequest.gameHandle();
+        return Query.or(
+                Query.of(GameCreated.class, gameHandle),
+                Query.of(PlayerJoined.class, gameHandle)
+        );
     }
 }
 
@@ -63,13 +67,6 @@ class JoinGameDecisionContext {
         }
         this.events = events;
         gameFull = events.size() >= 5;
-    }
-
-    static Query queryFor(GameHandle gameHandle) {
-        return Query.or(
-                Query.of(GameCreated.class, gameHandle),
-                Query.of(PlayerJoined.class, gameHandle)
-        );
     }
 
     public boolean isGameFull() {

@@ -171,7 +171,7 @@ class JoinGameCommandTest {
                     playerJoined(gameHandle2, member3joinedGame2));
 
             Query game1with1player =
-                    JoinGameDecisionContext.queryFor(gameHandle1);
+                    new JoinGameCommand().queryFor(new JoinGameRequest(member1joinedGame1, gameHandle1));
 
             assertThat(eventStore.fetch(game1with1player))
                     .map(StoredEvent::payload)

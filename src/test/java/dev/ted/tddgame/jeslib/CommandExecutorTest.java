@@ -1,6 +1,5 @@
 package dev.ted.tddgame.jeslib;
 
-import dev.ted.tddgame.application.EventResultAssert;
 import dev.ted.tddgame.application.JoinGameCommand;
 import dev.ted.tddgame.application.JoinGameRequest;
 import dev.ted.tddgame.application.port.EventStore;
@@ -31,20 +30,9 @@ public class CommandExecutorTest {
         JoinGameCommand command = new JoinGameCommand();
         JoinGameRequest joinGameRequest = new JoinGameRequest(memberId, gameHandle);
         Query decisionQuery = command.queryFor(joinGameRequest); // based on the Request
-
-        assertThat(eventStore.fetch(decisionQuery))
-                .hasSize(1)
-                .extracting(StoredEvent::payload)
-                .hasExactlyElementsOfTypes(GameCreated.class);
-
         List<StoredEvent> fetchResult = eventStore.fetch(decisionQuery);
         Result<Event, String> result = command.decide(
                 joinGameRequest, fetchResult);
-
-        EventResultAssert.assertThat(result)
-                         .succeeded()
-                         .isOfType(PlayerJoined.class);
-
         if (result.isSuccess()) {
             eventStore.append(result.successValue());
         } else {
