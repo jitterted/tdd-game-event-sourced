@@ -2,8 +2,10 @@ package dev.ted.tddgame.adapter.in.web;
 
 import com.github.kkuegler.HumanReadableIdGenerator;
 import com.github.kkuegler.PermutationBasedHumanReadableIdGenerator;
-import dev.ted.tddgame.application.CreateGameCommand;
+import dev.ted.tddgame.application.CreateGameRequest;
+import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
+import dev.ted.tddgame.domain.GameHandle;
 import dev.ted.tddgame.jeslib.CommandExecutor;
 import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Controller;
@@ -17,29 +19,25 @@ import java.security.Principal;
 public class CreateGameController {
 
     private final HumanReadableIdGenerator idGenerator;
-    private final CreateGameCommand createGameCommand;
     private final CommandExecutor commandExecutor;
 
     public CreateGameController(HumanReadableIdGenerator idGenerator,
-                                CreateGameCommand createGameCommand,
                                 CommandExecutor commandExecutor) {
         this.idGenerator = idGenerator;
-        this.createGameCommand = createGameCommand;
         this.commandExecutor = commandExecutor;
     }
 
     static @NonNull CreateGameController createForTest(String gameHandle) {
         HumanReadableIdGenerator singletonGenerator = () -> gameHandle;
-        return new CreateGameController(singletonGenerator,
-                                        CreateGameCommand.createForTest(),
-                                        new CommandExecutor(new InMemoryEventStore()));
+        return new CreateGameController(
+                singletonGenerator,
+                new CommandExecutor(new InMemoryEventStore()));
     }
 
-    static @NonNull CreateGameController createForTest(CreateGameCommand createGameCommand) {
+    static @NonNull CreateGameController createForTest(EventStore eventStore) {
         return new CreateGameController(
                 new PermutationBasedHumanReadableIdGenerator(),
-                createGameCommand,
-                new CommandExecutor(new InMemoryEventStore()));
+                new CommandExecutor(eventStore));
     }
 
     @GetMapping("/create-game")
@@ -51,9 +49,11 @@ public class CreateGameController {
 
     @PostMapping("/create-game")
     public String createGameCommand(Principal principal, CreateGameForm createGameForm) {
-        createGameCommand.execute(principal.getName(),
-                                  createGameForm.gameHandle(),
-                                  createGameForm.title());
+        commandExecutor.dispatch(
+                new CreateGameRequest(
+                        principal.getName(),
+                        new GameHandle(createGameForm.gameHandle()),
+                        createGameForm.title()));
         return "redirect:/lobby";
     }
 

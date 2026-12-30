@@ -1,9 +1,11 @@
 package dev.ted.tddgame.adapter.in.web;
 
-import dev.ted.tddgame.application.CreateGameCommand;
+import dev.ted.tddgame.application.port.EventStore;
+import dev.ted.tddgame.application.port.InMemoryEventStore;
 import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.domain.GameCreated;
 import dev.ted.tddgame.domain.GameHandle;
+import dev.ted.tddgame.jeslib.Query;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ConcurrentModel;
 import org.springframework.ui.Model;
@@ -34,19 +36,20 @@ class CreateGameControllerTest {
 
     @Test
     void createGameCommandExecutesCommandAndRedirectsToJoinGamePage() {
-        CreateGameCommand createGameCommand = CreateGameCommand.createForTest();
-        CreateGameController createGameController = CreateGameController.createForTest(createGameCommand);
+        EventStore eventStore = new InMemoryEventStore();
+        CreateGameController createGameController = CreateGameController.createForTest(eventStore);
 
         CreateGameForm createGameForm = new CreateGameForm("funny-ant-60", "The Olive Game 🫒");
         Principal principal = () -> "principal_name"; // Principal.getName() = authName
         createGameController.createGameCommand(principal, createGameForm);
 
-        assertThat(createGameCommand.executionEvents())
-                .as("Expected execution of CreateGameCommand to generate a GameCreated event")
+        assertThat(eventStore.fetch(Query.of(GameCreated.class)))
+                .as("Expected execution of CreateGameCommand to generate and append a GameCreated event")
                 .extracting(StoredEvent::payload)
                 .containsExactly(
                         new GameCreated(
-                                new GameHandle("funny-ant-60"), "The Olive Game 🫒",
+                                new GameHandle("funny-ant-60"),
+                                "The Olive Game 🫒",
                                 "principal_name"));
     }
 

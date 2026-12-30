@@ -3,7 +3,6 @@ package dev.ted.tddgame.config;
 import com.github.kkuegler.HumanReadableIdGenerator;
 import com.github.kkuegler.PermutationBasedHumanReadableIdGenerator;
 import dev.ted.tddgame.adapter.in.web.GamesAvailableToJoinProjector;
-import dev.ted.tddgame.application.CreateGameCommand;
 import dev.ted.tddgame.application.Members;
 import dev.ted.tddgame.application.RegisterMemberCommand;
 import dev.ted.tddgame.application.port.EventStore;
@@ -23,12 +22,6 @@ public class TddGameConfiguration {
     @Bean
     CommandExecutor commandExecutor(EventStore eventStore) {
         return new CommandExecutor(eventStore);
-    }
-
-    @Deprecated // use command executor
-    @Bean
-    CreateGameCommand supplyCreateGameCommand(EventStore eventStore) {
-        return new CreateGameCommand(eventStore);
     }
 
     @Bean
