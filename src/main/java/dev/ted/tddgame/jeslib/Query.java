@@ -6,6 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import static java.util.Collections.emptyList;
+
 public class Query {
     private final List<Clause> clauses;
 
@@ -33,6 +35,10 @@ public class Query {
         List<Clause> allClauses = new ArrayList<>(first.clauses);
         allClauses.addAll(second.clauses);
         return new Query(allClauses);
+    }
+
+    public static Query empty() {
+        return new Query(emptyList());
     }
 
     public boolean matches(StoredEvent storedEvent) {

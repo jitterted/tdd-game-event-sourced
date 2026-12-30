@@ -24,6 +24,17 @@ import static org.assertj.core.api.Assertions.*;
 class EventStoreQueryTest {
 
     @Test
+    void emptyQueryFetchesNoEvents() {
+        EventStore eventStore = new InMemoryEventStore();
+        eventStore.append(gameCreatedWithTitle("game"));
+        eventStore.append(memberRegistered("blue"));
+
+        assertThat(eventStore.fetch(Query.empty()))
+                .as("Empty Query must not return any events.")
+                .isEmpty();
+    }
+
+    @Test
     void returnsAllEventsMatchingSingleEventType() {
         EventStore eventStore = new InMemoryEventStore();
         eventStore.append(gameCreatedWithTitle("first"));
