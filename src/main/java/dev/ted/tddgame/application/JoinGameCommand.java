@@ -6,13 +6,14 @@ import dev.ted.tddgame.domain.GameHandle;
 import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.PlayerId;
 import dev.ted.tddgame.domain.PlayerJoined;
+import dev.ted.tddgame.jeslib.Command;
 import dev.ted.tddgame.jeslib.Event;
 import dev.ted.tddgame.jeslib.Query;
 import dev.ted.tddgame.jeslib.Result;
 
 import java.util.List;
 
-public class JoinGameCommand {
+public class JoinGameCommand implements Command<JoinGameRequest> {
 
     // What's in a COMMAND:
     // ✅ 1. command request inputs = Join Game Request

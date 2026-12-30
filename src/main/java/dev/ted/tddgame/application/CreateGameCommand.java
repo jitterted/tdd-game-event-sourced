@@ -5,13 +5,14 @@ import dev.ted.tddgame.application.port.InMemoryEventStore;
 import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.domain.GameCreated;
 import dev.ted.tddgame.domain.GameHandle;
+import dev.ted.tddgame.jeslib.Command;
 import dev.ted.tddgame.jeslib.Event;
 import dev.ted.tddgame.jeslib.Query;
 import dev.ted.tddgame.jeslib.Result;
 
 import java.util.List;
 
-public class CreateGameCommand {
+public class CreateGameCommand implements Command<CreateGameRequest>  {
 
     private EventStore eventStore;
 
@@ -34,6 +35,7 @@ public class CreateGameCommand {
         return Result.success(event);
     }
 
+    @Override
     public Result<Event, String> decide(CreateGameRequest request, List<StoredEvent> fetchResult) {
         Event event = new GameCreated(request.gameHandle(), request.titleOfGame(), request.creator());
         return Result.success(event);
@@ -44,6 +46,7 @@ public class CreateGameCommand {
         return eventStore.loadEvents();
     }
 
+    @Override
     public Query queryFor(CreateGameRequest request) {
         return Query.empty();
     }
