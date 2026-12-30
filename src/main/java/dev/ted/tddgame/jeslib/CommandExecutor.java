@@ -1,5 +1,7 @@
 package dev.ted.tddgame.jeslib;
 
+import dev.ted.tddgame.application.CreateGameCommand;
+import dev.ted.tddgame.application.CreateGameRequest;
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.StoredEvent;
 
@@ -20,6 +22,13 @@ public class CommandExecutor {
             eventStore.append(result.successValue());
         } else {
             throw new IllegalStateException("Command failed");
+        }
+    }
+
+    public <REQUEST> void dispatch(REQUEST request) {
+        switch (request) {
+            case CreateGameRequest cgr -> execute(new CreateGameCommand(), cgr);
+            case null, default -> throw new IllegalArgumentException();
         }
     }
 }

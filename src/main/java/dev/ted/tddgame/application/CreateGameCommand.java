@@ -29,6 +29,7 @@ public class CreateGameCommand implements Command<CreateGameRequest>  {
         return new CreateGameCommand(new InMemoryEventStore());
     }
 
+    @Deprecated
     public Result<Event, String> execute(String creator, String gameHandle, String titleOfGame) {
         Event event = new GameCreated(new GameHandle(gameHandle), titleOfGame, creator);
         eventStore.append(event);
@@ -41,13 +42,13 @@ public class CreateGameCommand implements Command<CreateGameRequest>  {
         return Result.success(event);
     }
 
-    @Deprecated // should examine the event store if need to see the events
-    public List<StoredEvent> executionEvents() {
-        return eventStore.loadEvents();
-    }
-
     @Override
     public Query queryFor(CreateGameRequest request) {
         return Query.empty();
+    }
+
+    @Deprecated // should examine the event store if need to see the events
+    public List<StoredEvent> executionEvents() {
+        return eventStore.loadEvents();
     }
 }
