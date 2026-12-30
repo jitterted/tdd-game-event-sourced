@@ -38,7 +38,8 @@ public class CommandExecutorTest {
                 .hasExactlyElementsOfTypes(GameCreated.class);
 
         List<StoredEvent> fetchResult = eventStore.fetch(decisionQuery);
-        Result<Event, String> result = command.decide(joinGameRequest, fetchResult);
+        Result<Event, String> result = command.decide(
+                joinGameRequest, fetchResult);
 
         EventResultAssert.assertThat(result)
                          .succeeded()
