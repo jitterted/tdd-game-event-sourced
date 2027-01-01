@@ -3,17 +3,17 @@ package dev.ted.tddgame.application;
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
 import dev.ted.tddgame.application.port.StoredEvent;
-import dev.ted.tddgame.domain.EventFactory;
 import dev.ted.tddgame.domain.GameHandle;
 import dev.ted.tddgame.domain.GameIsFull;
 import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.jeslib.CommandExecutor;
 import dev.ted.tddgame.jeslib.Query;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+import static dev.ted.tddgame.domain.EventFactory.gameCreated;
+import static dev.ted.tddgame.domain.EventFactory.playerJoined;
 import static org.assertj.core.api.Assertions.*;
 
 class GameFullProcessorTest {
@@ -32,7 +32,6 @@ class GameFullProcessorTest {
         GameIsFull(leaf20)
     */
 
-    @Disabled("Until command executor exists to deal with conditional append")
     @Test
     void gameIsFullEmittedWhenFourPlayersJoinCreatedGame() {
         GameHandle gameHandle = new GameHandle("leaf20");
@@ -40,16 +39,16 @@ class GameFullProcessorTest {
         CommandExecutor commandExecutor = new CommandExecutor(eventStore);
         GameFullProcessor gameFullProcessor = new GameFullProcessor(commandExecutor);
         eventStore.subscribe(gameFullProcessor);
-        eventStore.append(EventFactory.gameCreated(gameHandle));
-        eventStore.append(EventFactory.playerJoined(gameHandle, MemberId.createRandom()));
-        eventStore.append(EventFactory.playerJoined(gameHandle, MemberId.createRandom()));
-        eventStore.append(EventFactory.playerJoined(gameHandle, MemberId.createRandom()));
+        eventStore.append(gameCreated(gameHandle));
+        eventStore.append(playerJoined(gameHandle, MemberId.createRandom()));
+        eventStore.append(playerJoined(gameHandle, MemberId.createRandom()));
+        eventStore.append(playerJoined(gameHandle, MemberId.createRandom()));
 
-        eventStore.append(EventFactory.playerJoined(gameHandle, MemberId.createRandom()));
+        eventStore.append(playerJoined(gameHandle, MemberId.createRandom()));
 
         List<StoredEvent> events = eventStore.fetch(
                 Query.of(GameIsFull.class));
-        System.out.println(eventStore.loadEvents().stream().map(StoredEvent::payload).toList());
+
         assertThat(events)
                 .extracting(StoredEvent::payload)
                 .containsExactly(new GameIsFull(gameHandle));
