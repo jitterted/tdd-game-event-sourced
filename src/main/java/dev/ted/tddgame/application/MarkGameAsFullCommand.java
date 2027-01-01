@@ -17,10 +17,10 @@ public class MarkGameAsFullCommand implements Command<MarkGameAsFullRequest> {
     @Override
     public Result<Event, String> decide(MarkGameAsFullRequest markGameAsFullRequest, List<StoredEvent> fetchResult) {
         GameHandle gameHandle = markGameAsFullRequest.gameHandle();
-//        if (new MarkGameAsFullDecisionContext(fetchResult).isGameFull()) {
+        if (new MarkGameAsFullDecisionContext(fetchResult).isGameFull()) {
             return Result.success(new GameIsFull(gameHandle));
-//        }
-//        return Result.failure("Game '" + gameHandle.gameHandle() + "' is not currently full: has fewer than 4 players.");
+        }
+        return Result.failure("Game '" + gameHandle.gameHandle() + "' is not currently full: has fewer than 4 players.");
     }
 
     @Override

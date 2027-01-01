@@ -9,7 +9,6 @@ import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.jeslib.CommandExecutor;
 import dev.ted.tddgame.jeslib.Query;
 import dev.ted.tddgame.jeslib.Result;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.*;
@@ -31,7 +30,6 @@ class MarkGameAsFullCommandTest {
     }
 
     @Test
-    @Disabled
     void markGameAsFullFailsIfGameIsNotCurrentlyFull() {
         GameHandle gameHandle = new GameHandle("zip987");
         EventStore eventStore = EventFactory.givenEvents(
@@ -42,13 +40,15 @@ class MarkGameAsFullCommandTest {
         CommandExecutor commandExecutor = new CommandExecutor(eventStore);
 
         Result<StoredEvent, String> result =
-            commandExecutor.dispatch(new MarkGameAsFullRequest(gameHandle));
+                commandExecutor.dispatch(new MarkGameAsFullRequest(gameHandle));
 
         assertThat(result.isFailure())
+                .as("Execution should have failed, because the game was NOT full")
                 .isTrue();
-//        EventResultAssert.assertThat(result)
-//                         .failed()
-//                         .isEqualTo("Game 'zip987' is not currently full: has fewer than 4 players.");
+
+        assertThat(result.failureInfo())
+                .isEqualTo("Game 'zip987' is not currently full: has fewer than 4 players.");
+
         assertThat(eventStore.fetch(Query.of(GameIsFull.class)))
                 .as("No GameIsFull events should have been appended as the game is not yet full.")
                 .isEmpty();
