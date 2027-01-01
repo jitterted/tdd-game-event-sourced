@@ -1,6 +1,7 @@
 package dev.ted.tddgame.jeslib;
 
 import dev.ted.tddgame.application.CreateGameRequest;
+import dev.ted.tddgame.application.EventResultAssert;
 import dev.ted.tddgame.application.JoinGameCommand;
 import dev.ted.tddgame.application.JoinGameRequest;
 import dev.ted.tddgame.application.port.EventStore;
@@ -13,6 +14,8 @@ import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.PlayerJoined;
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
+
 import static dev.ted.tddgame.domain.EventFactory.gameCreated;
 import static dev.ted.tddgame.domain.EventFactory.memberRegistered;
 import static org.assertj.core.api.Assertions.*;
@@ -20,7 +23,7 @@ import static org.assertj.core.api.Assertions.*;
 public class CommandExecutorTest {
 
     @Test
-    void executeCommand() {
+    void executeCommandThatSucceedsReturnsSuccessResult() {
         GameHandle gameHandle = new GameHandle("some-game-handle");
         MemberId memberId = MemberId.createRandom();
         EventStore eventStore = EventFactory.givenEvents(
@@ -29,8 +32,14 @@ public class CommandExecutorTest {
         );
         JoinGameCommand command = new JoinGameCommand();
         JoinGameRequest joinGameRequest = new JoinGameRequest(memberId, gameHandle);
+        CommandExecutor commandExecutor = new CommandExecutor(eventStore);
 
-        new CommandExecutor(eventStore).execute(command, joinGameRequest);
+        Result<Event, String> result =
+                commandExecutor.execute(command, joinGameRequest);
+
+        EventResultAssert.assertThat(result)
+                         .succeeded()
+                         .isOfType(PlayerJoined.class);
 
         assertThat(eventStore.fetch(command.queryFor(joinGameRequest)))
                 .hasSize(2)
@@ -39,6 +48,34 @@ public class CommandExecutorTest {
                         GameCreated.class,
                         PlayerJoined.class);
     }
+
+    @Test
+    void executeCommandThatFailsReturnsFailureResult() {
+        AlwaysFailsRequest request = new AlwaysFailsRequest();
+        CommandExecutor commandExecutor = CommandExecutor.createForTest();
+
+        Result<Event, String> result =
+                commandExecutor.execute(new AlwaysFailsCommand(), request);
+
+        EventResultAssert.assertThat(result)
+                .failed()
+                .isEqualTo("This Command Always Fails");
+    }
+
+    static class AlwaysFailsCommand implements Command<AlwaysFailsRequest> {
+
+        @Override
+        public Result<Event, String> decide(AlwaysFailsRequest alwaysFailsRequest, List<StoredEvent> fetchResult) {
+            return Result.failure("This Command Always Fails");
+        }
+
+        @Override
+        public Query queryFor(AlwaysFailsRequest alwaysFailsRequest) {
+            return Query.empty();
+        }
+    }
+
+    record AlwaysFailsRequest() {}
 
     @Test
     void dispatchCommand() {
