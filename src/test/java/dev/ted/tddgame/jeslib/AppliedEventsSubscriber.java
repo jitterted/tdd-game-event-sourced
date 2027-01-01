@@ -7,10 +7,10 @@ import java.util.List;
 
 class AppliedEventsSubscriber implements EventSubscriber {
     private final List<StoredEvent> eventsApplied = new ArrayList<>();
-    private final Clause clause;
+    private final Query query;
 
-    public AppliedEventsSubscriber(Clause clause) {
-        this.clause = clause;
+    public AppliedEventsSubscriber(Query query) {
+        this.query = query;
     }
 
     public List<StoredEvent> eventsApplied() {
@@ -18,8 +18,8 @@ class AppliedEventsSubscriber implements EventSubscriber {
     }
 
     @Override
-    public Clause desiredEvents() {
-        return clause;
+    public Query desiredEvents() {
+        return query;
     }
 
     @Override

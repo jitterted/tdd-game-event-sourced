@@ -5,9 +5,9 @@ import dev.ted.tddgame.domain.GameConfiguration;
 import dev.ted.tddgame.domain.GameCreated;
 import dev.ted.tddgame.domain.GameHandle;
 import dev.ted.tddgame.domain.PlayerJoined;
-import dev.ted.tddgame.jeslib.Clause;
 import dev.ted.tddgame.jeslib.CommandExecutor;
 import dev.ted.tddgame.jeslib.EventSubscriber;
+import dev.ted.tddgame.jeslib.Query;
 import org.jspecify.annotations.Nullable;
 
 public class GameFullProcessor implements EventSubscriber {
@@ -20,8 +20,8 @@ public class GameFullProcessor implements EventSubscriber {
     }
 
     @Override
-    public Clause desiredEvents() {
-        return new Clause(GameCreated.class, PlayerJoined.class);
+    public Query desiredEvents() {
+        return Query.of(GameCreated.class, PlayerJoined.class);
     }
 
     @Override

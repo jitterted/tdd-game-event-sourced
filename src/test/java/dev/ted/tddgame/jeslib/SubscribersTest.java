@@ -18,9 +18,9 @@ class SubscribersTest {
     @Test
     void returnsSubscribersDesiringTheEventType() {
         Subscribers subscribers = new Subscribers();
-        EventSubscriber desiredEventSubscriber = new AppliedEventsSubscriber(new Clause(DesiredEvent.class));
+        EventSubscriber desiredEventSubscriber = new AppliedEventsSubscriber(Query.of(DesiredEvent.class));
         subscribers.add(desiredEventSubscriber);
-        EventSubscriber testEventSubscriber = new AppliedEventsSubscriber(new Clause(TestEvent.class));
+        EventSubscriber testEventSubscriber = new AppliedEventsSubscriber(Query.of(TestEvent.class));
         subscribers.add(testEventSubscriber);
 
         StoredEvent desiredStoredEvent = StoredEvent.forTest(new DesiredEvent());
@@ -32,10 +32,10 @@ class SubscribersTest {
     void returnsSubscribersDesiringEventTypeAndTag() {
         Subscribers subscribers = new Subscribers();
         EventSubscriber desiredEventWithTagSubscriber = new AppliedEventsSubscriber(
-                new Clause(DesiredTaggedEvent.class, new DesiredTag("desired")));
+                Query.of(DesiredTaggedEvent.class, new DesiredTag("desired")));
         subscribers.add(desiredEventWithTagSubscriber);
         EventSubscriber desiredEventUnwantedTagSubscriber = new AppliedEventsSubscriber(
-                new Clause(DesiredTaggedEvent.class, new DesiredTag("unwanted")));
+                Query.of(DesiredTaggedEvent.class, new DesiredTag("unwanted")));
         subscribers.add(desiredEventUnwantedTagSubscriber);
 
         StoredEvent storedEvent = StoredEvent.forTest(new DesiredTaggedEvent(new DesiredTag("desired")));

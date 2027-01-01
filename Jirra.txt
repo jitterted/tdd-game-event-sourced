@@ -9,9 +9,9 @@ Event Sourcing Infrastructure
 
     [ ] Do Conditional Append based on Command's query
 
-    [ ] Return the "subject"'s ID if successful execution/append
+    [X] Returns the StoredEvent if successfully executed and appended
 
-    [ ] EventSubscriber.desiredEvents() should return a Query not a Clause
+    [X] EventSubscriber.desiredEvents() should return a Query not a Clause
 
     <Typed>Request (data from UI/API) ->
 
