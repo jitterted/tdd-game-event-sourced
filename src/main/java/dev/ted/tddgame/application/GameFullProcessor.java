@@ -6,15 +6,16 @@ import dev.ted.tddgame.domain.GameCreated;
 import dev.ted.tddgame.domain.GameHandle;
 import dev.ted.tddgame.domain.PlayerJoined;
 import dev.ted.tddgame.jeslib.Clause;
+import dev.ted.tddgame.jeslib.CommandExecutor;
 import dev.ted.tddgame.jeslib.EventSubscriber;
 
 public class GameFullProcessor implements EventSubscriber {
     private GameHandle gameHandle;
     private int playerCount;
-    private final MarkGameAsFullCommand markGameAsFull;
+    private final CommandExecutor commandExecutor;
 
-    public GameFullProcessor(MarkGameAsFullCommand markGameAsFull) {
-        this.markGameAsFull = markGameAsFull;
+    public GameFullProcessor(CommandExecutor commandExecutor) {
+        this.commandExecutor = commandExecutor;
     }
 
     @Override
@@ -30,7 +31,7 @@ public class GameFullProcessor implements EventSubscriber {
             default -> throw new IllegalStateException("Unexpected event: " + event.payload());
         }
         if (playerCount == GameConfiguration.playerCapacity()) {
-            markGameAsFull.execute(new MarkGameAsFullCommand.MarkGameAsFullRequest(gameHandle));
+//            commandExecutor.execute(new MarkGameAsFullRequest(gameHandle));
         }
     }
 

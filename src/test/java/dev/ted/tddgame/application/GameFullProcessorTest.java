@@ -7,6 +7,7 @@ import dev.ted.tddgame.domain.EventFactory;
 import dev.ted.tddgame.domain.GameHandle;
 import dev.ted.tddgame.domain.GameIsFull;
 import dev.ted.tddgame.domain.MemberId;
+import dev.ted.tddgame.jeslib.CommandExecutor;
 import dev.ted.tddgame.jeslib.Query;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -36,7 +37,8 @@ class GameFullProcessorTest {
     void gameIsFullEmittedWhenFourPlayersJoinCreatedGame() {
         GameHandle gameHandle = new GameHandle("leaf20");
         EventStore eventStore = new InMemoryEventStore();
-        GameFullProcessor gameFullProcessor = new GameFullProcessor(new MarkGameAsFullCommand(eventStore));
+        CommandExecutor commandExecutor = new CommandExecutor(eventStore);
+        GameFullProcessor gameFullProcessor = new GameFullProcessor(commandExecutor);
         eventStore.subscribe(gameFullProcessor);
         eventStore.append(EventFactory.gameCreated(gameHandle));
         eventStore.append(EventFactory.playerJoined(gameHandle, MemberId.createRandom()));

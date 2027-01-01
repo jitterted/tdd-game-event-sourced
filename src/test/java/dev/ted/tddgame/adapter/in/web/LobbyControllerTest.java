@@ -3,12 +3,13 @@ package dev.ted.tddgame.adapter.in.web;
 import dev.ted.tddgame.application.Members;
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
-import dev.ted.tddgame.domain.EventFactory;
 import org.assertj.core.api.InstanceOfAssertFactories;
 import org.junit.jupiter.api.Test;
 import org.springframework.ui.ConcurrentModel;
 import org.springframework.ui.Model;
 
+import static dev.ted.tddgame.domain.EventFactory.gameCreatedWithTitle;
+import static dev.ted.tddgame.domain.EventFactory.memberRegistered;
 import static org.assertj.core.api.Assertions.*;
 
 class LobbyControllerTest {
@@ -17,7 +18,7 @@ class LobbyControllerTest {
     void whenUserNotRegisteredAsMember_redirectsToRegistrationPage() {
         GamesAvailableToJoinProjector projector = new GamesAvailableToJoinProjector();
         EventStore eventStore = new InMemoryEventStore();
-        eventStore.append(EventFactory.memberRegistered("registered username"));
+        eventStore.append(memberRegistered("registered username"));
         LobbyController lobbyController = new LobbyController(projector, new Members(eventStore));
 
         Model model = new ConcurrentModel();
@@ -35,9 +36,9 @@ class LobbyControllerTest {
         EventStore eventStore = new InMemoryEventStore();
         GamesAvailableToJoinProjector projector = new GamesAvailableToJoinProjector();
         eventStore.subscribe(projector);
-        eventStore.append(EventFactory.gameCreatedWithTitle("First Game Title"));
+        eventStore.append(gameCreatedWithTitle("First Game Title"));
         String registeredUsername = "registered username";
-        eventStore.append(EventFactory.memberRegistered(registeredUsername));
+        eventStore.append(memberRegistered(registeredUsername));
         LobbyController lobbyController = new LobbyController(projector, new Members(eventStore));
 
         Model model = new ConcurrentModel();
@@ -53,4 +54,6 @@ class LobbyControllerTest {
                 .extracting(GamesAvailableToJoin.AvailableGame::title)
                 .containsExactly("First Game Title");
     }
+
+
 }

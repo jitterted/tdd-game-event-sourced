@@ -3,9 +3,15 @@ Next up:
 
 Event Sourcing Infrastructure
 -----------------------------
-[ ] Need a Command Executor (Handler) that invokes a Command and if success, does a Conditional Append, and if that succeeds, then returns successfully.
+[ ] Need a Command Executor/Dispatcher that invokes a Command and if it's successful, does a Conditional Append, and if that succeeds, then returns a success result.
 
-    [ ] Extract the CommandExecutor from the CommandExecutorTest
+    [X] Extract the CommandExecutor from the CommandExecutorTest
+
+    [ ] Do Conditional Append based on Command's query
+
+    [ ] Return the "subject"'s ID if successful execution/append
+
+    [ ] EventSubscriber.desiredEvents() should return a Query not a Clause
 
     <Typed>Request (data from UI/API) ->
 

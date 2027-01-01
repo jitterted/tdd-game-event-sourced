@@ -2,6 +2,8 @@ package dev.ted.tddgame.jeslib;
 
 import dev.ted.tddgame.application.CreateGameCommand;
 import dev.ted.tddgame.application.CreateGameRequest;
+import dev.ted.tddgame.application.MarkGameAsFullCommand;
+import dev.ted.tddgame.application.MarkGameAsFullRequest;
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.StoredEvent;
 
@@ -28,6 +30,8 @@ public class CommandExecutor {
     public <REQUEST> void dispatch(REQUEST request) {
         switch (request) {
             case CreateGameRequest cgr -> execute(new CreateGameCommand(), cgr);
+            case MarkGameAsFullRequest markGameAsFullRequest
+                -> execute(new MarkGameAsFullCommand(), markGameAsFullRequest);
             case null, default -> throw new IllegalArgumentException();
         }
     }
