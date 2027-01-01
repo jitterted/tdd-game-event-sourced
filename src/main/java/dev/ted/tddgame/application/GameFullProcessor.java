@@ -8,9 +8,10 @@ import dev.ted.tddgame.domain.PlayerJoined;
 import dev.ted.tddgame.jeslib.Clause;
 import dev.ted.tddgame.jeslib.CommandExecutor;
 import dev.ted.tddgame.jeslib.EventSubscriber;
+import org.jspecify.annotations.Nullable;
 
 public class GameFullProcessor implements EventSubscriber {
-    private GameHandle gameHandle;
+    private @Nullable GameHandle gameHandle;
     private int playerCount;
     private final CommandExecutor commandExecutor;
 

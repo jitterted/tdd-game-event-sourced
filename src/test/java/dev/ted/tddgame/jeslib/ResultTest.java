@@ -19,8 +19,9 @@ class ResultTest {
                 .isFalse();
         assertThat(successfulEvent.successValue())
                 .isEqualTo(gameCreated);
-        assertThat(successfulEvent.failureInfo())
-                .isNull();
+        assertThatIllegalStateException()
+                .isThrownBy(successfulEvent::failureInfo)
+                .withMessage("Success result has no failure info");
     }
 
     @Test
@@ -31,8 +32,9 @@ class ResultTest {
                 .isFalse();
         assertThat(failure.isFailure())
                 .isTrue();
-        assertThat(failure.successValue())
-                .isNull();
+        assertThatIllegalStateException()
+                .isThrownBy(failure::successValue)
+                .withMessage("Failure result has no success value");
         assertThat(failure.failureInfo())
                 .isEqualTo("Oops, failed!");
     }

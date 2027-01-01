@@ -7,7 +7,6 @@ import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
 import dev.ted.tddgame.domain.GameHandle;
 import dev.ted.tddgame.jeslib.CommandExecutor;
-import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,14 +26,14 @@ public class CreateGameController {
         this.commandExecutor = commandExecutor;
     }
 
-    static @NonNull CreateGameController createForTest(String gameHandle) {
+    static CreateGameController createForTest(String gameHandle) {
         HumanReadableIdGenerator singletonGenerator = () -> gameHandle;
         return new CreateGameController(
                 singletonGenerator,
                 new CommandExecutor(new InMemoryEventStore()));
     }
 
-    static @NonNull CreateGameController createForTest(EventStore eventStore) {
+    static CreateGameController createForTest(EventStore eventStore) {
         return new CreateGameController(
                 new PermutationBasedHumanReadableIdGenerator(),
                 new CommandExecutor(eventStore));

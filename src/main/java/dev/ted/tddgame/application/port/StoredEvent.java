@@ -1,6 +1,7 @@
 package dev.ted.tddgame.application.port;
 
 import dev.ted.tddgame.jeslib.Event;
+import org.jspecify.annotations.Nullable;
 
 import java.time.Instant;
 import java.util.Set;
@@ -13,7 +14,7 @@ public record StoredEvent(
         Instant timestamp,
         Set<String> tags,
         Event payload,
-        UUID commandId
+        @Nullable UUID commandId
 ) {
     public static StoredEvent forTest(Event event) {
         return new StoredEvent(1, event.getClass(), UUID.randomUUID(),

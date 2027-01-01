@@ -6,7 +6,6 @@ import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.domain.MemberRegistered;
 import dev.ted.tddgame.domain.Username;
 import dev.ted.tddgame.jeslib.Query;
-import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 import java.util.Optional;
@@ -44,7 +43,7 @@ public class Members {
         }
     }
 
-    private @NonNull Query memberForUsernamePredicate(Username username) {
+    private Query memberForUsernamePredicate(Username username) {
         return Query.of(MemberRegistered.class, username);
     }
 }

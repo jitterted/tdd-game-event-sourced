@@ -29,7 +29,7 @@ class EventResultAssertTest {
 
     @Test
     void containsValuesForTagsFailsWhenTagIsNull() {
-        @SuppressWarnings("DataFlowIssue") // allow null below
+        @SuppressWarnings({"DataFlowIssue", "NullAway"}) // allow null below
         Result<Event, String> result = Result.success(
                 new PlayerJoined(
                         MemberId.createRandom(),

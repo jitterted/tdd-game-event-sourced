@@ -40,7 +40,7 @@ public sealed abstract class Result<SUCCESS, FAILURE> {
 
         @Override
         public FAILURE failureInfo() {
-            return null;
+            throw new IllegalStateException("Success result has no failure info");
         }
     }
 
@@ -58,7 +58,7 @@ public sealed abstract class Result<SUCCESS, FAILURE> {
 
         @Override
         public SUCCESS successValue() {
-            return null;
+            throw new IllegalStateException("Failure result has no success value");
         }
 
         @Override

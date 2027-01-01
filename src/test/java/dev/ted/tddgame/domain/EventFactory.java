@@ -4,7 +4,6 @@ import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
 import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.jeslib.Event;
-import org.jspecify.annotations.NullMarked;
 
 import java.time.Instant;
 import java.util.Arrays;
@@ -12,7 +11,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-@NullMarked
 public class EventFactory {
     public static GameCreated gameCreated() {
         return gameCreatedWithTitle("title");
@@ -90,12 +88,10 @@ public class EventFactory {
                        playerJoined(gameHandle, memberId4));
     }
 
-    @NullMarked
     public static PlayerJoined playerJoined() {
         return playerJoined("irrelevant-game-handle");
     }
 
-    @NullMarked
     public static PlayerJoined playerJoined(String gameHandle) {
         return new PlayerJoined(MemberId.createRandom(),
                                 PlayerId.createRandom(),
