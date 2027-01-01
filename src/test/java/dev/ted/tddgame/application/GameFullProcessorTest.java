@@ -10,8 +10,6 @@ import dev.ted.tddgame.jeslib.CommandExecutor;
 import dev.ted.tddgame.jeslib.Query;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-
 import static dev.ted.tddgame.domain.EventFactory.gameCreated;
 import static dev.ted.tddgame.domain.EventFactory.playerJoined;
 import static org.assertj.core.api.Assertions.*;
@@ -46,12 +44,30 @@ class GameFullProcessorTest {
 
         eventStore.append(playerJoined(gameHandle, MemberId.createRandom()));
 
-        List<StoredEvent> events = eventStore.fetch(
-                Query.of(GameIsFull.class));
-
-        assertThat(events)
+        assertThat(eventStore.fetch(Query.of(GameIsFull.class)))
                 .extracting(StoredEvent::payload)
                 .containsExactly(new GameIsFull(gameHandle));
+    }
+
+    @Test
+    void gameIsFullEventsEmittedWhenPlayersJoinDifferentGamesOneBecomesFull() {
+        EventStore eventStore = new InMemoryEventStore();
+        CommandExecutor commandExecutor = new CommandExecutor(eventStore);
+        GameFullProcessor gameFullProcessor = new GameFullProcessor(commandExecutor);
+        eventStore.subscribe(gameFullProcessor);
+        GameHandle gameHandle1 = new GameHandle("game 1");
+        GameHandle gameHandle2 = new GameHandle("game 2");
+        eventStore.append(gameCreated(gameHandle2));
+        eventStore.append(playerJoined(gameHandle2, MemberId.createRandom()));
+        eventStore.append(playerJoined(gameHandle2, MemberId.createRandom()));
+        eventStore.append(playerJoined(gameHandle2, MemberId.createRandom()));
+        eventStore.append(gameCreated(gameHandle1));
+        eventStore.append(playerJoined(gameHandle2, MemberId.createRandom()));
+
+        assertThat(eventStore.fetch(Query.of(GameIsFull.class)))
+                .extracting(StoredEvent::payload)
+                .as("Game 2 is full, so event should have been appended for it.")
+                .containsExactly(new GameIsFull(gameHandle2));
     }
 
 }

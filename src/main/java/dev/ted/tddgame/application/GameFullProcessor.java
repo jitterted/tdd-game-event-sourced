@@ -9,9 +9,11 @@ import dev.ted.tddgame.jeslib.CommandExecutor;
 import dev.ted.tddgame.jeslib.EventSubscriber;
 import dev.ted.tddgame.jeslib.Query;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class GameFullProcessor implements EventSubscriber {
-    private GameHandle gameHandle = new GameHandle("");
-    private int playerCount;
+    Map<GameHandle, Integer> playerCountPerGame = new HashMap<>();
     private final CommandExecutor commandExecutor;
 
     public GameFullProcessor(CommandExecutor commandExecutor) {
@@ -26,12 +28,17 @@ public class GameFullProcessor implements EventSubscriber {
     @Override
     public void apply(StoredEvent event) {
         switch (event.payload()) {
-            case GameCreated gameCreated -> gameHandle = gameCreated.gameHandle();
-            case PlayerJoined _ -> playerCount++;
+            case GameCreated gameCreated ->
+                    playerCountPerGame.put(gameCreated.gameHandle(), 0);
+            case PlayerJoined playerJoined -> {
+                GameHandle gameHandle = playerJoined.gameHandle();
+                int newPlayerCount = playerCountPerGame.getOrDefault(gameHandle, 0) + 1;
+                playerCountPerGame.put(gameHandle, newPlayerCount);
+                if (newPlayerCount == GameConfiguration.playerCapacity()) {
+                    commandExecutor.dispatch(new MarkGameAsFullRequest(gameHandle));
+                }
+            }
             default -> throw new IllegalStateException("Unexpected event: " + event.payload());
-        }
-        if (playerCount == GameConfiguration.playerCapacity()) {
-            commandExecutor.dispatch(new MarkGameAsFullRequest(gameHandle));
         }
     }
 
