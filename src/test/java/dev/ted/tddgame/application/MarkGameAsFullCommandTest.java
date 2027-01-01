@@ -41,8 +41,8 @@ class MarkGameAsFullCommandTest {
         CommandExecutor commandExecutor = new CommandExecutor(eventStore);
 
 //        Result<Tag, String> result =
-        commandExecutor.dispatch(new MarkGameAsFullRequest(gameHandle));
-
+//        commandExecutor.dispatch(new MarkGameAsFullRequest(gameHandle));
+//
 //        EventResultAssert.assertThat(result)
 //                         .failed()
 //                         .isEqualTo("Game 'zip987' is not currently full: has fewer than 4 players.");

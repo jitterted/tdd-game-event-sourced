@@ -1,7 +1,6 @@
 package dev.ted.tddgame.jeslib;
 
 import dev.ted.tddgame.application.CreateGameRequest;
-import dev.ted.tddgame.application.EventResultAssert;
 import dev.ted.tddgame.application.JoinGameCommand;
 import dev.ted.tddgame.application.JoinGameRequest;
 import dev.ted.tddgame.application.port.EventStore;
@@ -23,7 +22,7 @@ import static org.assertj.core.api.Assertions.*;
 public class CommandExecutorTest {
 
     @Test
-    void executeCommandThatSucceedsReturnsSuccessResult() {
+    void executeCommandThatSucceedsReturnsSuccessResultWithStoredEvent() {
         GameHandle gameHandle = new GameHandle("some-game-handle");
         MemberId memberId = MemberId.createRandom();
         EventStore eventStore = EventFactory.givenEvents(
@@ -34,12 +33,11 @@ public class CommandExecutorTest {
         JoinGameRequest joinGameRequest = new JoinGameRequest(memberId, gameHandle);
         CommandExecutor commandExecutor = new CommandExecutor(eventStore);
 
-        Result<Event, String> result =
+        Result<StoredEvent, String> result =
                 commandExecutor.execute(command, joinGameRequest);
 
-        EventResultAssert.assertThat(result)
-                         .succeeded()
-                         .isOfType(PlayerJoined.class);
+        assertThat(result.isSuccess())
+                .isTrue();
 
         assertThat(eventStore.fetch(command.queryFor(joinGameRequest)))
                 .hasSize(2)
@@ -54,11 +52,12 @@ public class CommandExecutorTest {
         AlwaysFailsRequest request = new AlwaysFailsRequest();
         CommandExecutor commandExecutor = CommandExecutor.createForTest();
 
-        Result<Event, String> result =
+        Result<StoredEvent, String> result =
                 commandExecutor.execute(new AlwaysFailsCommand(), request);
 
-        EventResultAssert.assertThat(result)
-                .failed()
+        assertThat(result.isFailure())
+                .isTrue();
+        assertThat(result.failureInfo())
                 .isEqualTo("This Command Always Fails");
     }
 

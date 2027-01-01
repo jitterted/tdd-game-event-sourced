@@ -21,22 +21,25 @@ public class CommandExecutor {
         return new CommandExecutor(new InMemoryEventStore());
     }
 
-    <REQUEST> Result<Event, String> execute(Command<REQUEST> command, REQUEST request) {
+    <REQUEST> Result<StoredEvent, String> execute(Command<REQUEST> command, REQUEST request) {
         Query decisionQuery = command.queryFor(request); // based on the Request
         List<StoredEvent> fetchResult = eventStore.fetch(decisionQuery);
         Result<Event, String> result = command.decide(request, fetchResult);
         if (result.isSuccess()) {
-            eventStore.append(result.successValue());
+            StoredEvent storedEvent = eventStore.append(result.successValue());
+            return Result.success(storedEvent);
         }
-        return result;
+        // propagate the failure result to the caller
+        return Result.failure(result.failureInfo());
     }
 
-    public <REQUEST> void dispatch(REQUEST request) {
+    public <REQUEST> Result<StoredEvent, String> dispatch(REQUEST request) {
         switch (request) {
             case CreateGameRequest cgr -> execute(new CreateGameCommand(), cgr);
             case MarkGameAsFullRequest markGameAsFullRequest
                 -> execute(new MarkGameAsFullCommand(), markGameAsFullRequest);
             case null, default -> throw new IllegalArgumentException();
         }
+        return Result.failure("fail");
     }
 }

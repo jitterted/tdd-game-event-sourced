@@ -83,7 +83,7 @@ Move the convenience method to somewhere else, likely a base class for EventStor
 ✅ Completed: moved to BaseEventStore abstract class and updated all tests.
 
 
-## DD7. Command Decision Context Requires Single Query
+## ✅ DD7. Command Decision Context Requires Single Query
 
 Since the decision context will be projected from a set of events, it must also define the necessary Query to retrieve only those events.
 
@@ -94,7 +94,7 @@ Until then, the DCs will define a way to get the Query.
 
 ### Status
 
-Not yet started.
+✅ Implemented inside of Command: it must return a Query that will be used to fetch the events that the command will use to build its necessary state.
 
 
 ## DD8. `Result` Only has Success and Failure, but Conditional-Append Conflict is a Different Type of Failure [2026-12-28]
@@ -159,7 +159,21 @@ Query joinGameContextQuery =
 
 Completed 2026-12-29.
 
+## DD10. Command Executor (Dispatcher) Should Return Typed Response [2027-01-01]
 
+What should the result be from dispatching a Command? UI wants to know things like "what member just registered" or "what game did a member join" so it can show (redirect to) the right page.
+
+We could return the StoredEvent, which has all of the Tags, from which the caller can pull out what's needed. Sometimes the caller might want more of a Read Model to display on some confirmation page: but is that the job of the command to return that or is that a separate read model?
+
+### Decision
+
+For now, I'm going to return the StoredEvent, that way the caller can get any Tag that they need.
+
+### Status
+
+Need to have more slices of behavior before making a final decision.
+
+StoredEvent return is in progress.
 
 
 
