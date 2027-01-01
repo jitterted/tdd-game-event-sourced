@@ -24,8 +24,7 @@ public class InMemoryEventStore extends BaseEventStore {
                 UUID.randomUUID(),
                 Instant.now(),
                 tagsFrom(event),
-                event,
-                null // commandId
+                event
         );
 
         storedEvents.add(storedEvent);

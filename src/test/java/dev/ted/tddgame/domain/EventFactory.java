@@ -37,8 +37,8 @@ public class EventFactory {
                                event.getClass(),
                                UUID.randomUUID(),
                                Instant.now(),
-                               Set.of(), event,
-                               null);
+                               Set.of(), event
+        );
     }
 
     public static MemberRegistered memberRegistered(String username) {
