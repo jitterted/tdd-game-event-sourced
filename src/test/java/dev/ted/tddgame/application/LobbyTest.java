@@ -19,14 +19,13 @@ class LobbyTest {
 
         @Test
         void createGame_GameCreated() {
-            CreateGameCommand createGameCommand = new CreateGameCommand();
             GameHandle gameHandle = new GameHandle("game-handle");
             CreateGameRequest createGameRequest =
                     new CreateGameRequest("Creator", gameHandle, "Title of Game");
             EventStore eventStore = new InMemoryEventStore();
             CommandExecutor commandExecutor = new CommandExecutor(eventStore);
 
-            commandExecutor.execute(createGameCommand, createGameRequest);
+            commandExecutor.dispatch(createGameRequest);
 
             assertThat(eventStore.fetch(Query.of(GameCreated.class, gameHandle)))
                     .extracting(StoredEvent::payload)

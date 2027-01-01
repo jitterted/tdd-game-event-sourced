@@ -16,7 +16,7 @@ public class CommandExecutor {
         this.eventStore = eventStore;
     }
 
-    public <REQUEST> void execute(Command<REQUEST> command, REQUEST request) {
+    <REQUEST> void execute(Command<REQUEST> command, REQUEST request) {
         Query decisionQuery = command.queryFor(request); // based on the Request
         List<StoredEvent> fetchResult = eventStore.fetch(decisionQuery);
         Result<Event, String> result = command.decide(request, fetchResult);
