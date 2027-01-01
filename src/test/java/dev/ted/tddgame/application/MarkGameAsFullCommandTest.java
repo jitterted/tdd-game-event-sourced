@@ -8,6 +8,7 @@ import dev.ted.tddgame.domain.GameIsFull;
 import dev.ted.tddgame.domain.MemberId;
 import dev.ted.tddgame.jeslib.CommandExecutor;
 import dev.ted.tddgame.jeslib.Query;
+import dev.ted.tddgame.jeslib.Result;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
@@ -40,9 +41,11 @@ class MarkGameAsFullCommandTest {
                 EventFactory.playerJoined(gameHandle, MemberId.createRandom()));
         CommandExecutor commandExecutor = new CommandExecutor(eventStore);
 
-//        Result<Tag, String> result =
-//        commandExecutor.dispatch(new MarkGameAsFullRequest(gameHandle));
-//
+        Result<StoredEvent, String> result =
+            commandExecutor.dispatch(new MarkGameAsFullRequest(gameHandle));
+
+        assertThat(result.isFailure())
+                .isTrue();
 //        EventResultAssert.assertThat(result)
 //                         .failed()
 //                         .isEqualTo("Game 'zip987' is not currently full: has fewer than 4 players.");

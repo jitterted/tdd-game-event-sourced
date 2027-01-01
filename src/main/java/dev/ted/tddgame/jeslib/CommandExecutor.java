@@ -34,12 +34,11 @@ public class CommandExecutor {
     }
 
     public <REQUEST> Result<StoredEvent, String> dispatch(REQUEST request) {
-        switch (request) {
+        return switch (request) {
             case CreateGameRequest cgr -> execute(new CreateGameCommand(), cgr);
-            case MarkGameAsFullRequest markGameAsFullRequest
-                -> execute(new MarkGameAsFullCommand(), markGameAsFullRequest);
+            case MarkGameAsFullRequest markGameAsFullRequest ->
+                    execute(new MarkGameAsFullCommand(), markGameAsFullRequest);
             case null, default -> throw new IllegalArgumentException();
-        }
-        return Result.failure("fail");
+        };
     }
 }

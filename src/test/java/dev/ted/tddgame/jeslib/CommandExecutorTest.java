@@ -77,12 +77,16 @@ public class CommandExecutorTest {
     record AlwaysFailsRequest() {}
 
     @Test
-    void dispatchCommand() {
+    void dispatchCommandSucceedsWhenCommandSucceeds() {
         EventStore eventStore = new InMemoryEventStore();
         CommandExecutor commandExecutor = new CommandExecutor(eventStore);
         CreateGameRequest createGameRequest = new CreateGameRequest("Creator", new GameHandle("the-game"), "Title of Game");
 
-        commandExecutor.dispatch(createGameRequest);
+        Result<StoredEvent, String> result = commandExecutor.dispatch(createGameRequest);
+
+        assertThat(result.isSuccess())
+                .as("Command succeeded, so Result should be Success")
+                .isTrue();
 
         assertThat(eventStore.fetch(Query.of(GameCreated.class)))
                 .as("Should have appended 1 GameCreated event")
