@@ -31,10 +31,10 @@ Event Sourcing Infrastructure
 
 Game Full Slice
 ---------------
-[ ] GameFullProcessor
-    [ ] is an EventSubscriber, desires GameCreated and PlayerJoined events
+[X] GameFullProcessor
+    [X] is an EventSubscriber, desires GameCreated and PlayerJoined events
         [X] updates embedded projection
-        [ ] when a game reaches player full, executes the mark game as full command
+        [X] when a game reaches player full, executes the mark game as full command
 
 
 Joining Game
