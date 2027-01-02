@@ -29,13 +29,6 @@ Event Sourcing Infrastructure
             -- FAILURE -->
                 return FAILURE (with a Reason)
 
-Game Full Slice
----------------
-[X] GameFullProcessor
-    [X] is an EventSubscriber, desires GameCreated and PlayerJoined events
-        [X] updates embedded projection
-        [X] when a game reaches player full, executes the mark game as full command
-
 
 Joining Game
 ------------
@@ -44,7 +37,7 @@ Joining Game
     [X] Just generate PlayerJoined event
         [X] Rule: game must have space available for a new player
         [X] Rule: member must not already be joined in that game
-    [ ] Call JoinGame from the LobbyController.joinGame()
+    [X] Call JoinGame from the LobbyController.joinGame()
     [X] Reuse the Username-to->Member query in LobbyController (put it in Members.findIdFor(Username), where Members references the EventStore?)
         [X] Get member ID mapped from Principal.name via a Decision Query (which becomes part of the conditional append query)
 [ ] Redirect from joinGame to /game with the game handle as a query param
@@ -56,15 +49,7 @@ CLEAN UP
 
 [ ] More tests against the Clause.matches method to clarify that the tag match is an AND (i.e., must match all tags from the query)
 
-[ ] Add JSpecify compilation support
-
 [ ] Generate MemberId upon registration (execution of the command after the POST), instead of preloading the form with a MemberId.
-
-[X] Event Subscribers only get desired events
-    [X] Only send events to subscribers interested in those events
-        [X] more test variations for Subscribers
-    [X] Only send events for matching Tags
-    [X] Move tags() default method to EventStore
 
 
 DEFERRED
@@ -79,6 +64,21 @@ Completed:
 [X] EventStore impl has to assign event sequence numbers to events
 [X] Add game handle to projector for Slice #2 UI
 [X] JoinGameController populates template with available games
+
+[X] Add JSpecify compilation support
+
+[X] Event Subscribers only get desired events
+    [X] Only send events to subscribers interested in those events
+        [X] more test variations for Subscribers
+    [X] Only send events for matching Tags
+    [X] Move tags() default method to EventStore
+
+Game Full Slice
+---------------
+[X] GameFullProcessor
+    [X] is an EventSubscriber, desires GameCreated and PlayerJoined events
+        [X] updates embedded projection
+        [X] when a game reaches player full, executes the mark game as full command
 
 Member Registration
 -------------------
