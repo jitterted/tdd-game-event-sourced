@@ -9,6 +9,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
+import java.util.List;
+
 import static org.assertj.core.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
@@ -44,6 +46,6 @@ public class CreateGameControllerMvcTest {
            .hasRedirectedUrl("/lobby");
 
         assertThat(gamesAvailableToJoinProjector.projection().games())
-                .containsExactly(new GamesAvailableToJoin.AvailableGame("book-store-80", "Posted Title"));
+                .containsExactly(new GamesAvailableToJoin.AvailableGame("book-store-80", "Posted Title", List.of()));
     }
 }

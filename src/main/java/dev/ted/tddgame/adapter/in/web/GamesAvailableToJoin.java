@@ -1,5 +1,8 @@
 package dev.ted.tddgame.adapter.in.web;
 
+import dev.ted.tddgame.domain.GameHandle;
+import dev.ted.tddgame.domain.Username;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.StringJoiner;
@@ -24,7 +27,7 @@ public class GamesAvailableToJoin {
 
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) {
+        if (getClass() != o.getClass()) {
             return false;
         }
 
@@ -37,6 +40,14 @@ public class GamesAvailableToJoin {
         return availableGames.hashCode();
     }
 
-    public record AvailableGame(String gameHandle, String title) {}
+    public void addPlayer(GameHandle gameHandle, Username username) {
+        for (AvailableGame availableGame : availableGames) {
+            if (availableGame.gameHandle().equals(gameHandle.gameHandle())) {
+                availableGame.players().add(username.username());
+            }
+        }
+    }
+
+    public record AvailableGame(String gameHandle, String title, List<String> players) {}
 
 }

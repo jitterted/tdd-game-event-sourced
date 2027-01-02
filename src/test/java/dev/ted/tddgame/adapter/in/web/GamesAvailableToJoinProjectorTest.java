@@ -2,52 +2,56 @@ package dev.ted.tddgame.adapter.in.web;
 
 import dev.ted.tddgame.application.port.EventStore;
 import dev.ted.tddgame.application.port.InMemoryEventStore;
-import dev.ted.tddgame.application.port.StoredEvent;
 import dev.ted.tddgame.domain.EventFactory;
 import dev.ted.tddgame.domain.GameCreated;
 import dev.ted.tddgame.domain.GameHandle;
-import org.junit.jupiter.api.Nested;
+import dev.ted.tddgame.domain.MemberId;
+import dev.ted.tddgame.domain.MemberRegistered;
+import dev.ted.tddgame.domain.Username;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.*;
 
 class GamesAvailableToJoinProjectorTest {
 
     @Test
-    void projectorUpdatedWhenGameCreatedEventAppendedToEventStore() {
+    void gameCreated_AddsGame_GamesAvailableToJoin() {
         EventStore eventStore = new InMemoryEventStore();
         GamesAvailableToJoinProjector projector = new GamesAvailableToJoinProjector();
         eventStore.subscribe(projector);
+        eventStore.append(new GameCreated(
+                new GameHandle("sun-dog-20"), "Title of Game", "Creator"));
 
-        eventStore.append(new GameCreated(new GameHandle("tdd-game-90")
-                , "title of game", "creator"));
-
-        assertThat(projector.projection().games())
-                .containsExactly(
-                        new GamesAvailableToJoin.AvailableGame(
-                                "tdd-game-90",
-                                "title of game"));
+        GamesAvailableToJoin expected = new GamesAvailableToJoin();
+        expected.add(new GamesAvailableToJoin.AvailableGame(
+                "sun-dog-20",
+                "Title of Game", List.of()));
+        assertThat(projector.projection())
+                .isEqualTo(expected);
     }
 
-    @Nested
-    class EventUpdatesProjection {
+    @Test
+    void availableGamesTracksPlayersThatJoined() {
+        EventStore eventStore = new InMemoryEventStore();
+        GamesAvailableToJoinProjector projector = new GamesAvailableToJoinProjector();
+        eventStore.subscribe(projector);
+        GameHandle gameHandle = new GameHandle("joined-game");
+        eventStore.append(new GameCreated(gameHandle,
+                                          "The Game Title",
+                                          "irrelevant-creator"));
+        MemberId memberId = MemberId.createRandom();
+        eventStore.append(new MemberRegistered(new Username("Player1"), memberId));
 
-        @Test
-        void gameCreated_AddsGame_GamesAvailableToJoin() {
-            GamesAvailableToJoinProjector projector = new GamesAvailableToJoinProjector();
-            GameCreated gameCreated = new GameCreated(
-                    new GameHandle("sun-dog-20"), "Title of Game", "Creator");
+        eventStore.append(EventFactory.playerJoined(gameHandle, memberId));
 
-            StoredEvent storedEvent = EventFactory.toStoredEvent(gameCreated);
-            projector.apply(storedEvent);
-
-            GamesAvailableToJoin expected = new GamesAvailableToJoin();
-            expected.add(new GamesAvailableToJoin.AvailableGame(
-                    "sun-dog-20",
-                    "Title of Game"));
-            assertThat(projector.projection())
-                    .isEqualTo(expected);
-        }
+        GamesAvailableToJoin.AvailableGame firstAvailableGame = projector.projection().games().getFirst();
+        assertThat(firstAvailableGame.title())
+                .isEqualTo("The Game Title");
+        assertThat(firstAvailableGame.players())
+                .first()
+                .isEqualTo("Player1");
     }
 
 }
